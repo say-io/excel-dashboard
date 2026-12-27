@@ -8,264 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --danger: #dc2626;
-      --radius: 10px;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Cambria, Georgia, serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-    }
-    button, input, select { font: inherit; }
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    header h1 { margin: 0; font-size: 1.45rem; }
-    header p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-    .dropzone {
-      border: 2px dashed #cbd5e1;
-      border-radius: var(--radius);
-      padding: 28px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      background: #f8fafc;
-    }
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
-    .dropzone input { display: none; }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 7px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover { background: #f3f4f6; }
-
-    /* Progress bar */
-    .progress-wrap {
-      display: none;
-      margin-top: 14px;
-      text-align: left;
-    }
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      margin-bottom: 6px;
-      color: var(--muted);
-      gap: 10px;
-    }
-    .progress-right {
-      display: flex;
-      gap: 10px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .progress-track {
-      position: relative;
-      width: 100%;
-      height: 10px;
-      background: #e5e7eb;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      background: var(--primary);
-      border-radius: 999px;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-    .progress-fill.done { background: var(--success); }
-    .progress-fill.error { background: var(--danger); }
-    .progress-fill.indeterminate {
-      width: 45% !important;
-      animation: slidePulse 1.1s ease-in-out infinite;
-    }
-    @keyframes slidePulse {
-      0% { transform: translateX(-100%); }
-      50% { transform: translateX(130%); }
-      100% { transform: translateX(-100%); }
-    }
-    /* Controls grid */
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .field select, .field input[type="text"], .field input[type="number"] {
-      width: 100%;
-      padding: 7px 9px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.9rem;
-      background: #fff;
-      color: var(--text);
-    }
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.86rem;
-      margin-top: 22px;
-    }
-
-    /* Sliders */
-    .sliders-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-    .slider-box {
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .slider-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .slider-box input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-    }
-    .dual-range {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .dual-range small { color: var(--muted); font-size: 0.75rem; }
-
-    /* KPIs */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
-    .kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
-
-    /* Side-by-side charts */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 900px) {
-      .charts-grid { grid-template-columns: 1fr; }
-    }
-    .chart-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .chart-head h3 { margin: 0; font-size: 1rem; }
-    .chart-container {
-      position: relative;
-      height: 320px;
-      width: 100%;
-    }
-
-    /* Data table */
-    .table-wrap {
-      overflow-x: auto;
-      max-height: 360px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-    }
-    th {
-      background: #f3f4f6;
-      position: sticky;
-      top: 0;
-      font-weight: 600;
-    }
-    tr:hover td { background: #f9fafb; }
-    .hidden { display: none !important; }
-
-    :root {
       --bg: #f1f5f9;
       --card: #fff;
       --surface-subtle: #f8fafc;
@@ -281,12 +23,17 @@
       --danger: #dc2626;
       --radius: 12px;
     }
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
       font-family: Cambria, Georgia, serif;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
+    button, input, select { font: inherit; }
+    .container { max-width: 1360px; margin: 0 auto; padding: 24px; }
     .topbar {
       position: sticky;
       top: 0;
@@ -392,9 +139,9 @@
       font-weight: 600;
     }
     .privacy-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
-    .container { max-width: 1360px; padding: 24px; }
     .card, .kpi {
-      border-color: var(--border);
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
@@ -404,6 +151,8 @@
       background: var(--surface-subtle);
       border: 1.5px dashed var(--border-strong);
       border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
       transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
     .dropzone:hover, .dropzone.dragover {
@@ -434,18 +183,24 @@
       color: var(--muted);
       font-size: 0.78rem;
     }
-    .upload-hints span { display: inline-flex; align-items: center; gap: 5px; }
     .btn {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 18px;
+      background: var(--primary);
+      color: #fff;
       border: 1px solid transparent;
+      padding: 9px 18px;
       border-radius: 8px;
-      font-family: inherit;
+      font-size: 0.88rem;
       font-weight: 600;
+      cursor: pointer;
       box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
       transition: background 0.15s ease, box-shadow 0.15s ease;
     }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-outline {
       padding: 6px 12px;
       color: var(--text-secondary);
@@ -456,63 +211,95 @@
     }
     .btn-outline:hover { color: var(--text); background: var(--surface-subtle); }
     .progress-wrap {
+      display: none;
       max-width: 560px;
       margin: 20px auto 0;
       padding: 14px 16px;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
+      text-align: left;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .progress-meta {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       margin-bottom: 9px;
       color: var(--text-secondary);
       font-size: 0.82rem;
       font-weight: 500;
+      gap: 10px;
     }
-    .progress-right { gap: 12px; color: var(--muted); }
-    .progress-track { height: 8px; background: #e2e8f0; }
+    .progress-right {
+      display: flex;
+      gap: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
     .progress-fill {
+      width: 0%;
+      height: 100%;
       background: linear-gradient(90deg, #2563eb, #3b82f6);
+      border-radius: 999px;
       transition: width 0.25s ease, background 0.2s ease;
-    }
-    .progress-fill.indeterminate {
-      background: linear-gradient(90deg, #2563eb, #60a5fa);
-      animation: slidePulse 1.25s ease-in-out infinite;
     }
     .progress-fill.done { background: var(--success); }
     .progress-fill.error { background: var(--danger); }
-    .progress-detail {
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 0.75rem;
+    .progress-fill.indeterminate {
+      width: 45% !important;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      animation: slidePulse 1.25s ease-in-out infinite;
     }
-    .upload-badge {
-      padding: 10px 14px;
-      color: #065f46;
-      background: var(--success-bg);
-      border: 1px solid #a7f3d0;
-      border-radius: 8px;
-      font-size: 0.85rem;
+    @keyframes slidePulse {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(130%); }
+      100% { transform: translateX(-100%); }
     }
-    .controls-grid { gap: 14px; }
+    .progress-detail { margin-top: 8px; color: var(--muted); font-size: 0.75rem; }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+    }
     .field label {
+      display: block;
       color: var(--muted);
       font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     .field select, .field input[type="text"], .field input[type="number"] {
+      width: 100%;
       padding: 8px 10px;
-      border-color: var(--border-strong);
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
-      font-family: inherit;
       font-size: 0.87rem;
+      background: #fff;
+      color: var(--text);
     }
     .field select:focus, .field input:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      margin-top: 22px;
     }
     .section-title {
       margin: 0 0 14px;
@@ -523,6 +310,9 @@
       letter-spacing: 0.05em;
     }
     .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
       margin-top: 16px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
@@ -530,38 +320,59 @@
     .slider-box {
       padding: 12px 14px;
       background: var(--surface-subtle);
-      border-color: var(--border);
+      border: 1px solid var(--border);
       border-radius: 9px;
     }
-    .kpi {
-      border-left: 3px solid var(--primary);
-      padding: 15px 16px;
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
-    .kpi-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; }
-    .kpi-value { margin-top: 4px; font-size: 1.5rem; letter-spacing: -0.02em; }
-    .charts-grid { gap: 18px; margin-bottom: 18px; }
-    .chart-head h3 { color: var(--text); font-size: 0.98rem; font-weight: 600; }
-    th { z-index: 1; color: var(--text-secondary); background: var(--surface-subtle); }
+    .slider-box input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .dual-range { display: flex; flex-direction: column; gap: 4px; }
+    .dual-range small { color: var(--muted); font-size: 0.75rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi { border-left: 3px solid var(--primary); padding: 15px 16px; }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { margin-top: 4px; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chart-head h3 { margin: 0; color: var(--text); font-size: 0.98rem; font-weight: 600; }
+    .chart-container { position: relative; height: 320px; width: 100%; }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { position: sticky; top: 0; z-index: 1; font-weight: 600; color: var(--text-secondary); background: var(--surface-subtle); }
     tbody tr:hover td { background: var(--surface-subtle); }
+    .hidden { display: none !important; }
     button:focus-visible, input:focus-visible, select:focus-visible {
       outline: 3px solid rgba(37, 99, 235, 0.35);
       outline-offset: 2px;
-    }
-    @media (max-width: 600px) {
-      .topbar-inner { padding: 12px 16px; }
-      .topbar-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
-      .loaded-file-label { flex: 1 1 140px; max-width: none; }
-      .container { padding: 16px; }
-      .privacy-pill { font-size: 0.72rem; }
-      .progress-meta { align-items: flex-start; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
     }
     .weekly-dashboard { margin-top: 18px; }
     .weekly-heading {
@@ -605,13 +416,7 @@
     .weekly-kpi:nth-child(3) { border-top-color: #10b981; }
     .weekly-kpi:nth-child(4) { border-top-color: #8b5cf6; }
     .weekly-kpi:nth-child(5) { border-top-color: #f59e0b; }
-    .weekly-kpi-label {
-      color: var(--muted);
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.045em;
-      text-transform: uppercase;
-    }
+    .weekly-kpi-label { color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.045em; text-transform: uppercase; }
     .weekly-kpi-value {
       margin-top: 6px;
       color: var(--text);
@@ -622,16 +427,60 @@
       line-height: 1.2;
     }
     .weekly-kpi-note { margin-top: 6px; color: var(--muted); font-size: 0.73rem; }
+
+    /* Graph View Toggle Bar */
+    .chart-view-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .chart-view-bar-meta h3 { margin: 0; font-size: 1rem; color: var(--text); }
+    .chart-view-bar-meta p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .segmented-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .segmented-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .segmented-btn:hover { color: var(--text); }
+    .segmented-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
     .weekly-charts-grid {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
       margin-bottom: 18px;
     }
+    .weekly-charts-grid.three-col {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .weekly-charts-grid .span-full {
+      grid-column: 1 / -1;
+    }
     .weekly-chart-container { position: relative; width: 100%; height: 300px; }
+    .weekly-chart-container.tall { height: 290px; }
     .weekly-chart-caption { margin: -5px 0 10px; color: var(--muted); font-size: 0.76rem; }
     .weekly-table-wrap { max-height: 520px; border-radius: 11px; }
-    .weekly-table, .top-ten-table { min-width: 860px; font-size: 0.82rem; }
+    .weekly-table, .top-ten-table { min-width: 860px; font-size: 0.82rem; table-layout: auto; }
     .weekly-table th, .top-ten-table th {
       padding: 12px 13px;
       color: #334155;
@@ -653,7 +502,6 @@
       border-bottom: 1px solid #e8edf3;
       font-variant-numeric: tabular-nums;
     }
-    .weekly-table, .top-ten-table { table-layout: auto; }
     .table-sort-button {
       display: flex;
       width: 100%;
@@ -673,16 +521,11 @@
     }
     .weekly-table th.provider-column .table-sort-button { justify-content: flex-start; }
     .table-sort-button:hover { color: var(--primary); }
-    .table-sort-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
     .table-sort-indicator { color: var(--primary); font-size: 0.75rem; }
     .formula-value { cursor: help; text-decoration: underline dotted #64748b; text-underline-offset: 3px; }
     .weekly-table tbody tr:nth-child(even), .top-ten-table tbody tr:nth-child(even) { background: #f8fafc; }
     .weekly-table tbody tr:hover, .top-ten-table tbody tr:hover { background: #edf5ff; }
-    .weekly-table td.provider-column, .top-ten-table td:nth-child(2) {
-      color: #172554;
-      font-weight: 700;
-      text-align: left;
-    }
+    .weekly-table td.provider-column, .top-ten-table td:nth-child(2) { color: #172554; font-weight: 700; text-align: left; }
     .top-ten-table tbody tr:first-child { background: #fffbeb; }
     .top-ten-table tbody tr:first-child:hover { background: #fef3c7; }
     .top-ten-table tbody tr:nth-child(2) { background: #f1f5f9; }
@@ -715,23 +558,36 @@
     .score-pill.strong { color: #047857; background: #ecfdf5; }
     .score-pill.steady { color: #92400e; background: #fffbeb; }
     .score-pill.attention { color: #b91c1c; background: #fef2f2; }
-    .weekly-empty {
-      padding: 28px;
-      color: var(--muted);
-      text-align: center;
+    .weekly-empty { padding: 28px; color: var(--muted); text-align: center; }
+
+    @media (max-width: 1180px) {
+      .weekly-charts-grid.three-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 1100px) {
       .weekly-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
       .weekly-filters { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
     }
     @media (max-width: 960px) {
-      .weekly-charts-grid { grid-template-columns: 1fr; }
+      .weekly-charts-grid, .weekly-charts-grid.three-col { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
+      .topbar-inner { padding: 12px 16px; }
+      .topbar-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+      .loaded-file-label { flex: 1 1 140px; max-width: none; }
+      .container { padding: 16px; }
+      .privacy-pill { font-size: 0.72rem; }
       .weekly-heading { align-items: stretch; }
       .weekly-heading h2 { font-size: 1.2rem; }
       .weekly-filters { grid-template-columns: 1fr; }
       .weekly-chart-container { height: 250px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -785,7 +641,6 @@
           <span>✓ Files stay on your device</span>
         </div>
 
-        <!-- Progress bar -->
         <div id="progressWrap" class="progress-wrap">
           <div class="progress-meta">
             <span id="progressText" role="status" aria-live="polite" aria-atomic="true">Preparing...</span>
@@ -800,12 +655,10 @@
           <div id="progressDetail" class="progress-detail">Your workbook is processed locally in this browser.</div>
         </div>
       </div>
-
     </section>
 
-    <!-- Dashboard Workspace -->
+    <!-- Generic Dashboard Workspace -->
     <div id="workspace" class="hidden">
-      <!-- 1. Sheet / Table / Chart Controls -->
       <section class="card">
         <div class="section-title">Data &amp; Chart Controls</div>
         <div class="controls-grid">
@@ -865,7 +718,6 @@
           </div>
         </div>
 
-        <!-- Sliders -->
         <div class="sliders-grid">
           <div class="slider-box">
             <div class="slider-header">
@@ -878,7 +730,6 @@
         </div>
       </section>
 
-      <!-- 2. Live KPIs -->
       <section class="kpi-grid">
         <div class="kpi"><div class="kpi-label">Rows Shown</div><div class="kpi-value" id="kpiCount">0</div></div>
         <div class="kpi"><div class="kpi-label">Sum</div><div class="kpi-value" id="kpiSum">0</div></div>
@@ -887,29 +738,23 @@
         <div class="kpi"><div class="kpi-label">Min</div><div class="kpi-value" id="kpiMin">0</div></div>
       </section>
 
-      <!-- 3. Side-by-Side Charts -->
       <section class="charts-grid">
         <div class="card" style="margin-bottom:0;">
           <div class="chart-head">
             <h3 id="primaryChartTitle">Primary Chart</h3>
             <button type="button" class="btn btn-outline" onclick="downloadChart('primaryChart', 'primary-chart.png')">Save PNG</button>
           </div>
-          <div class="chart-container">
-            <canvas id="primaryChart"></canvas>
-          </div>
+          <div class="chart-container"><canvas id="primaryChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
           <div class="chart-head">
             <h3 id="secondaryChartTitle">Breakdown Chart</h3>
             <button type="button" class="btn btn-outline" onclick="downloadChart('secondaryChart', 'breakdown-chart.png')">Save PNG</button>
           </div>
-          <div class="chart-container">
-            <canvas id="secondaryChart"></canvas>
-          </div>
+          <div class="chart-container"><canvas id="secondaryChart"></canvas></div>
         </div>
       </section>
 
-      <!-- 4. Filtered Table Preview -->
       <section class="card" style="margin-top:16px;">
         <div class="chart-head">
           <h3>Filtered Data Preview</h3>
@@ -924,6 +769,7 @@
       </section>
     </div>
 
+    <!-- Weekly Summary Dashboard -->
     <div id="weeklySummaryDashboard" class="weekly-dashboard hidden">
       <section class="card weekly-heading">
         <div>
@@ -972,34 +818,69 @@
         </div>
       </section>
 
-      <section class="weekly-charts-grid">
+      <!-- Chart Mode Toggle -->
+      <div class="chart-view-bar">
+        <div class="chart-view-bar-meta">
+          <h3 id="chartViewTitle">Operational Volume &amp; Status</h3>
+          <p id="chartViewSubtitle">Raw trip counts and vehicle ID totals by week</p>
+        </div>
+        <div class="segmented-toggle" role="tablist" aria-label="Chart view toggle">
+          <button type="button" id="toggleNumberGraphs" class="segmented-btn active" role="tab" aria-selected="true" data-mode="numbers">Operational Metrics</button>
+          <button type="button" id="togglePointGraphs" class="segmented-btn" role="tab" aria-selected="false" data-mode="points">Scorecard Trends</button>
+        </div>
+      </div>
+
+      <!-- Number-Based Graphs Panel -->
+      <section id="numberChartsPanel" class="weekly-charts-grid three-col">
         <div class="card" style="margin-bottom:0;">
           <div class="chart-head"><h3>Trips with at least 1 ping</h3></div>
           <p class="weekly-chart-caption">Trips with at least 1 ping vs trips with zero pings</p>
           <div class="weekly-chart-container"><canvas id="weeklyTripsChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
-          <div class="chart-head"><h3>Trips meeting the 12-pings-per-hour requirement</h3></div>
-          <p class="weekly-chart-caption">Compliant trips (12 or more pings per hour) vs trips below the requirement</p>
+          <div class="chart-head"><h3>Trips meeting 12 pings per hour</h3></div>
+          <p class="weekly-chart-caption">Compliant trips (12+ pings/hr) vs below requirement</p>
           <div class="weekly-chart-container"><canvas id="weeklyComplianceChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
           <div class="chart-head"><h3>Vehicle ID status</h3></div>
-          <p class="weekly-chart-caption">Valid IDs, invalid IDs, and invalid IDs that were corrected</p>
+          <p class="weekly-chart-caption">Valid IDs, invalid IDs, and corrected IDs</p>
           <div class="weekly-chart-container"><canvas id="weeklyInvalidChart"></canvas></div>
         </div>
-        <div class="card" style="margin-bottom:0;">
+      </section>
+
+      <!-- Point-Based Graphs Panel -->
+      <section id="pointChartsPanel" class="weekly-charts-grid hidden">
+        <div class="card span-full" style="margin-bottom:0;">
           <div class="chart-head"><h3>Weighted score by week</h3></div>
-          <p class="weekly-chart-caption">Report weighting: trip volume 30% · hourly pings 30% · invalid IDs 20% · trip compliance 20%</p>
-          <div class="weekly-chart-container"><canvas id="weeklyScoreChart"></canvas></div>
+          <p class="weekly-chart-caption" id="weightedChartCaption">Dynamic report weighting across all four sections (out of 5.00)</p>
+          <div class="weekly-chart-container tall"><canvas id="weeklyScoreChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="chart-head"><h3>Trip volume score by week</h3></div>
+          <p class="weekly-chart-caption" id="volPointChartCaption">Average weekly score (0–5 scale)</p>
+          <div class="weekly-chart-container"><canvas id="weeklyVolPointChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="chart-head"><h3>12 pings/hour score by week</h3></div>
+          <p class="weekly-chart-caption" id="pingPointChartCaption">Average weekly score (0–5 scale)</p>
+          <div class="weekly-chart-container"><canvas id="weeklyPingPointChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="chart-head"><h3>Trip compliance score by week</h3></div>
+          <p class="weekly-chart-caption" id="compPointChartCaption">Average weekly score (0–5 scale)</p>
+          <div class="weekly-chart-container"><canvas id="weeklyCompPointChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="chart-head"><h3>Invalid / valid ID score by week</h3></div>
+          <p class="weekly-chart-caption" id="invPointChartCaption">Average weekly score (0–5 scale)</p>
+          <div class="weekly-chart-container"><canvas id="weeklyInvPointChart"></canvas></div>
         </div>
       </section>
 
       <section class="card">
         <div class="chart-head">
-          <div>
-            <h3 id="summaryScorecardTitle">Weekly provider scorecard</h3>
-          </div>
+          <div><h3 id="summaryScorecardTitle">Weekly provider scorecard</h3></div>
           <div id="summaryWeekModeWrap" class="field hidden">
             <label for="summaryWeekMode">Week</label>
             <select id="summaryWeekMode">
@@ -1105,14 +986,21 @@
     let weeklySummarySort = { key: 'trips', direction: 'desc' };
     let weeklyPointsSort = { key: 'score', direction: 'desc' };
     let weeklySummaryWeekMode = 'separate';
+    let currentChartMode = 'numbers'; // 'numbers' or 'points'
+
     let weeklyTripsChartInstance = null;
     let weeklyComplianceChartInstance = null;
     let weeklyInvalidChartInstance = null;
     let weeklyScoreChartInstance = null;
-    const XLSX_WORKER_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    let weeklyVolPointChartInstance = null;
+    let weeklyPingPointChartInstance = null;
+    let weeklyCompPointChartInstance = null;
+    let weeklyInvPointChartInstance = null;
 
+    const XLSX_WORKER_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
     const $ = id => document.getElementById(id);
     Chart.defaults.font.family = 'Cambria, Georgia, serif';
+
     Chart.register({
       id: 'selectedWeekHighlight',
       beforeDatasetsDraw(chart, args, options) {
@@ -1125,14 +1013,14 @@
           ? Math.abs(xScale.getPixelForValue(1) - xScale.getPixelForValue(0))
           : right - left;
         const width = Math.min(spacing * 0.82, right - left);
-        const context = chart.ctx;
-        context.save();
-        context.fillStyle = 'rgba(37, 99, 235, 0.09)';
-        context.strokeStyle = 'rgba(37, 99, 235, 0.5)';
-        context.lineWidth = 1;
-        context.fillRect(center - width / 2, top, width, bottom - top);
-        context.strokeRect(center - width / 2, top, width, bottom - top);
-        context.restore();
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.09)';
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.fillRect(center - width / 2, top, width, bottom - top);
+        ctx.strokeRect(center - width / 2, top, width, bottom - top);
+        ctx.restore();
       }
     });
 
@@ -1148,7 +1036,6 @@
       $('uploadMenu').open = false;
       fileInput.click();
     });
-
     ['dragenter', 'dragover'].forEach(ev =>
       dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); })
     );
@@ -1164,13 +1051,35 @@
       if (file) handleFile(file);
     });
 
+    // Chart mode toggle
+    function setChartMode(mode) {
+      currentChartMode = mode;
+      const isPoints = mode === 'points';
+      $('toggleNumberGraphs').classList.toggle('active', !isPoints);
+      $('toggleNumberGraphs').setAttribute('aria-selected', String(!isPoints));
+      $('togglePointGraphs').classList.toggle('active', isPoints);
+      $('togglePointGraphs').setAttribute('aria-selected', String(isPoints));
+      $('numberChartsPanel').classList.toggle('hidden', isPoints);
+      $('pointChartsPanel').classList.toggle('hidden', !isPoints);
+      $('chartViewTitle').textContent = isPoints
+        ? 'Scorecard & Weighting Trends'
+        : 'Operational Volume & Status';
+      $('chartViewSubtitle').textContent = isPoints
+        ? 'Weekly average scores (0–5 scale) calculated from the uploaded Point Legend'
+        : 'Raw trip counts and vehicle ID totals by week';
+      if (weeklySummaryData) {
+        renderWeeklySummaryCharts(getSelectedSummaryWeek(), getSelectedSummaryProvider());
+      }
+    }
+    $('toggleNumberGraphs').addEventListener('click', () => setChartMode('numbers'));
+    $('togglePointGraphs').addEventListener('click', () => setChartMode('points'));
+
     function startTimer() {
       stopTimer();
       loadStartTime = performance.now();
       $('progressElapsed').textContent = '0.0s';
       timerInterval = setInterval(() => {
-        const sec = ((performance.now() - loadStartTime) / 1000).toFixed(1);
-        $('progressElapsed').textContent = sec + 's';
+        $('progressElapsed').textContent = ((performance.now() - loadStartTime) / 1000).toFixed(1) + 's';
       }, 250);
     }
 
@@ -1180,8 +1089,7 @@
         timerInterval = null;
       }
       if (loadStartTime) {
-        const sec = ((performance.now() - loadStartTime) / 1000).toFixed(1);
-        $('progressElapsed').textContent = sec + 's';
+        $('progressElapsed').textContent = ((performance.now() - loadStartTime) / 1000).toFixed(1) + 's';
       }
     }
 
@@ -1274,52 +1182,23 @@
 
       return new Promise((resolve, reject) => {
         let worker;
-        try {
-          worker = new Worker(workerUrl);
-        } catch (error) {
-          URL.revokeObjectURL(workerUrl);
-          reject(error);
-          return;
-        }
+        try { worker = new Worker(workerUrl); }
+        catch (error) { URL.revokeObjectURL(workerUrl); reject(error); return; }
 
-        const finish = callback => value => {
-          worker.terminate();
-          URL.revokeObjectURL(workerUrl);
-          callback(value);
-        };
+        const finish = cb => val => { worker.terminate(); URL.revokeObjectURL(workerUrl); cb(val); };
         const resolveWorker = finish(resolve);
         const rejectWorker = finish(reject);
 
         worker.onmessage = event => {
-          const message = event.data;
-          if (message.type === 'extracting') {
-            onProgress({
-              indeterminate: true,
-              text: `Workbook opened. Preparing ${message.sheetCount} sheet(s)...`
-            });
-          } else if (message.type === 'progress') {
-            const pct = 55 + (message.sheetIndex / message.sheetCount) * 25;
-            onProgress({
-              pct,
-              text: `Preparing sheet ${message.sheetIndex} of ${message.sheetCount}: ${message.sheetName}`
-            });
-          } else if (message.type === 'done') {
-            resolveWorker(message);
-          } else if (message.type === 'error') {
-            rejectWorker(new Error(message.message));
-          }
+          const msg = event.data;
+          if (msg.type === 'extracting') onProgress({ indeterminate: true, text: `Workbook opened. Preparing ${msg.sheetCount} sheet(s)...` });
+          else if (msg.type === 'progress') onProgress({ pct: 55 + (msg.sheetIndex / msg.sheetCount) * 25, text: `Preparing sheet ${msg.sheetIndex} of ${msg.sheetCount}: ${msg.sheetName}` });
+          else if (msg.type === 'done') resolveWorker(msg);
+          else if (msg.type === 'error') rejectWorker(new Error(msg.message));
         };
-        worker.onerror = event => {
-          rejectWorker(new Error(event.message || 'Workbook parsing failed in the background worker.'));
-        };
-        worker.onmessageerror = () => {
-          rejectWorker(new Error('The parsed workbook could not be returned to the page.'));
-        };
-        try {
-          worker.postMessage(buffer, [buffer]);
-        } catch (error) {
-          rejectWorker(error);
-        }
+        worker.onerror = event => rejectWorker(new Error(event.message || 'Workbook parsing failed.'));
+        worker.onmessageerror = () => rejectWorker(new Error('Parsed workbook could not be returned.'));
+        try { worker.postMessage(buffer, [buffer]); } catch (error) { rejectWorker(error); }
       });
     }
 
@@ -1330,22 +1209,206 @@
     }
 
     function parseSummaryPercent(value) {
-      if (typeof value === 'number' && Number.isFinite(value)) {
-        return value > 1 ? value / 100 : value;
-      }
+      if (typeof value === 'number' && Number.isFinite(value)) return value > 1 ? value / 100 : value;
       const text = String(value ?? '').trim();
-      const match = text.match(/\(\s*([\d,]+(?:\.\d+)?)\s*%\s*\)/) ||
-        text.match(/([\d,]+(?:\.\d+)?)\s*%/);
+      const match = text.match(/\(\s*([\d,]+(?:\.\d+)?)\s*%\s*\)/) || text.match(/([\d,]+(?:\.\d+)?)\s*%/);
       if (match) return Number(match[1].replace(/,/g, '')) / 100;
-      const number = parseSummaryNumber(text);
-      return number === null ? null : (number > 1 ? number / 100 : number);
+      const num = parseSummaryNumber(text);
+      return num === null ? null : (num > 1 ? num / 100 : num);
     }
 
     function parseSummaryCountPercent(value) {
-      return {
-        count: parseSummaryNumber(value),
-        reportedPercent: parseSummaryPercent(value)
+      return { count: parseSummaryNumber(value), reportedPercent: parseSummaryPercent(value) };
+    }
+
+    // Parse threshold tier rules like "≤1% = 2.0 | ≤3% = 1.5 | >10% = 0.0" or "≥95% = 2.0 | <50% = 0.0"
+    function parseTierRules(text) {
+      if (!text) return [];
+      const rules = [];
+      const segments = text.split('|').map(s => s.trim()).filter(Boolean);
+      for (const seg of segments) {
+        const m = seg.match(/(<=|>=|≤|≥|<|>)\s*([\d,]+(?:\.\d+)?)\s*%?\s*=\s*([\d.]+)/);
+        if (!m) continue;
+        const opRaw = m[1];
+        const op = opRaw === '≤' ? '<=' : (opRaw === '≥' ? '>=' : opRaw);
+        const rawNum = Number(m[2].replace(/,/g, ''));
+        const isPct = seg.includes('%');
+        const threshold = isPct ? rawNum / 100 : rawNum;
+        const points = Number(m[3]);
+        if (Number.isFinite(threshold) && Number.isFinite(points)) {
+          rules.push({ op, threshold, points, label: seg });
+        }
+      }
+      return rules;
+    }
+
+    function evalTierRules(val, rules) {
+      if (!rules || !rules.length || val === null || !Number.isFinite(val)) return null;
+      for (const r of rules) {
+        if (r.op === '<=' && val <= r.threshold + 1e-12) return r.points;
+        if (r.op === '<'  && val < r.threshold) return r.points;
+        if (r.op === '>=' && val >= r.threshold - 1e-12) return r.points;
+        if (r.op === '>'  && val > r.threshold) return r.points;
+      }
+      return null;
+    }
+
+    // Parse legend pills like "0: <100", "1: 100 - <500", "5: >=10,000", "1: 70-79.99%"
+    function parsePillRules(cells) {
+      const rules = [];
+      for (const cell of cells) {
+        const s = String(cell ?? '').trim();
+        const m = s.match(/^(\d+(?:\.\d+)?)\s*:\s*(.+)$/);
+        if (!m) continue;
+        const pts = Number(m[1]);
+        const cond = m[2].trim();
+        const isPct = cond.includes('%');
+        const toNum = x => {
+          const n = Number(String(x).replace(/,/g, ''));
+          return isPct ? n / 100 : n;
+        };
+
+        let rangeMatch;
+        if ((rangeMatch = cond.match(/^([\d,]+(?:\.\d+)?)\s*%?\s*[-–]\s*<\s*([\d,]+(?:\.\d+)?)\s*%?$/))) {
+          rules.push({ points: pts, min: toNum(rangeMatch[1]), minInc: true, max: toNum(rangeMatch[2]), maxInc: false, label: s });
+        } else if ((rangeMatch = cond.match(/^([\d,]+(?:\.\d+)?)\s*%?\s*[-–]\s*([\d,]+(?:\.\d+)?)\s*%?$/))) {
+          rules.push({ points: pts, min: toNum(rangeMatch[1]), minInc: true, max: toNum(rangeMatch[2]), maxInc: true, label: s });
+        } else if ((rangeMatch = cond.match(/^(<=|≤|<|>=|≥|>)\s*([\d,]+(?:\.\d+)?)\s*%?$/))) {
+          const op = rangeMatch[1];
+          const val = toNum(rangeMatch[2]);
+          if (op === '<') rules.push({ points: pts, min: -Infinity, minInc: true, max: val, maxInc: false, label: s });
+          else if (op === '<=' || op === '≤') rules.push({ points: pts, min: -Infinity, minInc: true, max: val, maxInc: true, label: s });
+          else if (op === '>') rules.push({ points: pts, min: val, minInc: false, max: Infinity, maxInc: true, label: s });
+          else if (op === '>=' || op === '≥') rules.push({ points: pts, min: val, minInc: true, max: Infinity, maxInc: true, label: s });
+        }
+      }
+      return rules;
+    }
+
+    function evalPillRules(val, rules) {
+      if (!rules || !rules.length || val === null || !Number.isFinite(val)) return null;
+      for (const r of rules) {
+        const okMin = r.minInc ? val >= r.min - 1e-12 : val > r.min;
+        const okMax = r.maxInc ? val <= r.max + 1e-12 : val < r.max;
+        if (okMin && okMax) return r.points;
+      }
+      return null;
+    }
+
+    // Dynamically read Point Legend from Row 3–9 across sections
+    function parseDynamicLegend(rows, sections, headerIndex) {
+      const getBounds = type => {
+        const idx = sections.findIndex(s => s.type === type);
+        if (idx < 0) return null;
+        const start = sections[idx].start;
+        const end = sections[idx + 1]?.start ?? Math.max(...rows.map(r => r.length), start + 1);
+        return { start, end };
       };
+      const getSlice = (type, rowIdx) => {
+        const b = getBounds(type);
+        if (!b || !rows[rowIdx]) return [];
+        return rows[rowIdx].slice(b.start, b.end).map(v => String(v ?? '').trim()).filter(Boolean);
+      };
+
+      const legendRowIdx = rows.slice(0, headerIndex).findIndex(r =>
+        r.some(v => /point\s+legend|point\s+scale/i.test(String(v ?? '')))
+      );
+      const pillRow = legendRowIdx >= 0 ? legendRowIdx : 2;
+
+      // Table 1–3 point scale pills
+      const tripVolumeRules = parsePillRules(getSlice('trips', pillRow));
+      const tripCompRules = parsePillRules(getSlice('location', pillRow));
+      const pingRules = parsePillRules(getSlice('pings', pillRow));
+
+      // Table 4 (Invalid Performance) multi-step rules
+      const invBounds = getBounds('invalid');
+      const invalidRules = {
+        parsed: false,
+        step1DirectValid: 5.0,
+        step1BothZero: 0.0,
+        invalidPctRules: [],
+        correctionPctRules: [],
+        validPctRules: [],
+        roundStep: 0.5,
+        rawText: ''
+      };
+      if (invBounds) {
+        const stepLines = [];
+        for (let r = pillRow + 1; r < headerIndex; r++) {
+          const line = (rows[r] || []).slice(invBounds.start, invBounds.end)
+            .map(v => String(v ?? '').trim()).filter(Boolean).join(' · ');
+          if (!line) continue;
+          stepLines.push(line);
+          if (/invalid\s*%/i.test(line)) invalidRules.invalidPctRules = parseTierRules(line);
+          else if (/correction\s*%/i.test(line)) invalidRules.correctionPctRules = parseTierRules(line);
+          else if (/valid\s*%/i.test(line) && !/invalid/i.test(line)) invalidRules.validPctRules = parseTierRules(line);
+          else if (/step\s*1/i.test(line)) {
+            const dMatch = line.match(/→\s*([\d.]+)/);
+            if (dMatch) invalidRules.step1DirectValid = Number(dMatch[1]);
+          }
+        }
+        invalidRules.rawText = stepLines.join('\n');
+        invalidRules.parsed = invalidRules.invalidPctRules.length > 0 &&
+          invalidRules.correctionPctRules.length > 0 &&
+          invalidRules.validPctRules.length > 0;
+      }
+
+      // Table 5 (Weighted Score) weights
+      const wtBounds = getBounds('weighted');
+      const weights = {
+        parsed: false,
+        vol: null,
+        pings: null,
+        invalid: null,
+        comp: null,
+        rawText: ''
+      };
+      if (wtBounds) {
+        const wtLines = [];
+        for (let r = pillRow; r < headerIndex; r++) {
+          const cells = (rows[r] || []).slice(wtBounds.start, wtBounds.end).map(v => String(v ?? '').trim()).filter(Boolean);
+          const line = cells.join(' · ');
+          if (!line) continue;
+          wtLines.push(line);
+          const mMult = line.match(/[×x*]\s*(0?\.\d+|\d+(?:\.\d+)?)/i);
+          const mPct = line.match(/(\d+(?:\.\d+)?)\s*%/);
+          const wVal = mMult ? Number(mMult[1]) : (mPct ? Number(mPct[1]) / 100 : null);
+          if (wVal !== null && Number.isFinite(wVal)) {
+            if (/trip\s+volume/i.test(line)) weights.vol = wVal;
+            else if (/12\s*pings?/i.test(line)) weights.pings = wVal;
+            else if (/invalid/i.test(line)) weights.invalid = wVal;
+            else if (/trip\s+compliance|complaint/i.test(line)) weights.comp = wVal;
+          }
+        }
+        weights.rawText = wtLines.join('\n');
+        weights.parsed = weights.vol !== null && weights.pings !== null &&
+          weights.invalid !== null && weights.comp !== null;
+      }
+
+      return { tripVolumeRules, tripCompRules, pingRules, invalidRules, weights };
+    }
+
+    function calculateInvalidPoint(valid, invalid, corrected, invRules) {
+      if (!invRules || !invRules.parsed) return { point: null, detail: '' };
+      const v = valid ?? 0;
+      const inv = invalid ?? 0;
+      const cor = corrected ?? 0;
+      const tot = v + inv;
+      if (tot === 0) {
+        return { point: invRules.step1BothZero, detail: `Both Valid & Invalid = 0 → ${invRules.step1BothZero.toFixed(1)}` };
+      }
+      if (v > 0 && inv === 0) {
+        return { point: invRules.step1DirectValid, detail: `Valid > 0 & Invalid = 0 → Direct ${invRules.step1DirectValid.toFixed(1)}` };
+      }
+      const invPct = inv / tot;
+      const vp = v / tot;
+      const corPct = inv > 0 ? cor / inv : 0;
+      const pInv = evalTierRules(invPct, invRules.invalidPctRules) ?? 0;
+      const pCor = evalTierRules(corPct, invRules.correctionPctRules) ?? 0;
+      const pVal = evalTierRules(vp, invRules.validPctRules) ?? 0;
+      const sc = Math.round((pInv + pCor + pVal) * 2) / 2;
+      const detail = `Inv% ${(invPct * 100).toFixed(1)}% (${pInv.toFixed(1)}) + Corr% ${(corPct * 100).toFixed(1)}% (${pCor.toFixed(1)}) + Valid% ${(vp * 100).toFixed(1)}% (${pVal.toFixed(1)}) = ROUND(${(pInv + pCor + pVal).toFixed(1)}×2)/2 → ${sc.toFixed(1)}`;
+      return { point: sc, detail };
     }
 
     function parseWeeklySummary(rows) {
@@ -1375,38 +1438,19 @@
       });
       sections.sort((a, b) => a.start - b.start);
 
+      const legend = parseDynamicLegend(rows, sections, headerIndex);
       const weekHeaders = rows[headerIndex];
       const metricHeaders = rows[headerIndex + 1] || [];
-      const getSectionText = (type, firstRow, lastRow) => {
-        const sectionIndex = sections.findIndex(section => section.type === type);
-        if (sectionIndex < 0) return '';
-        const section = sections[sectionIndex];
-        const end = sections[sectionIndex + 1]?.start ??
-          Math.max(...rows.map(row => row.length), section.start + 1);
-        return rows.slice(firstRow, lastRow + 1)
-          .map(row => row.slice(section.start, end)
-            .map(value => String(value ?? '').trim())
-            .filter(Boolean)
-            .join(' · '))
-          .filter(Boolean)
-          .join('\n');
-      };
-      const pointFormulas = {
-        tripVolume: getSectionText('trips', 1, 1),
-        tripCompliance: getSectionText('location', 1, 1),
-        pingsPerHour: getSectionText('pings', 1, 1),
-        invalidValidPerformance: getSectionText('invalid', 1, 7),
-        weightedScore: getSectionText('weighted', 1, 8),
-        rank: getSectionText('weighted', 1, 8)
-      };
       const providerMap = new Map();
       const weeks = [];
+
       const findProviderColumn = (start, firstWeekColumn) => {
         for (let column = start; column < firstWeekColumn; column++) {
           if (/^(?:sp|service provider)$/i.test(String(weekHeaders[column] ?? '').trim())) return column;
         }
         return firstWeekColumn - 1;
       };
+
       const parseSectionRows = (section, weekColumns, kind) => {
         if (!weekColumns.length) return;
         const providerColumn = findProviderColumn(section.start, weekColumns[0].column);
@@ -1434,7 +1478,8 @@
                 correctedVehicles: null,
                 invalidPerformancePoint: null,
                 score: null,
-                rank: null
+                rank: null,
+                tooltips: {}
               });
             }
             const metrics = provider.weeks.get(week);
@@ -1475,7 +1520,7 @@
       const sectionData = new Map();
       for (let index = 0; index < sections.length; index++) {
         const section = sections[index];
-        const end = sections[index + 1]?.start ?? Math.max(...weekHeaders.map((_, column) => column)) + 1;
+        const end = sections[index + 1]?.start ?? Math.max(...weekHeaders.map((_, c) => c)) + 1;
         if (section.type === 'topTen') continue;
         const weekColumns = [];
         for (let column = section.start; column < end; column++) {
@@ -1490,18 +1535,70 @@
       const tripWeeks = sectionData.get('trips') || [];
       if (!tripWeeks.length || !sectionData.has('location') || !sectionData.has('pings') ||
         !sectionData.has('invalid') || !sectionData.has('weighted')) return null;
-      for (const { week } of tripWeeks) {
-        if (!weeks.includes(week)) weeks.push(week);
-      }
+      for (const { week } of tripWeeks) if (!weeks.includes(week)) weeks.push(week);
       weeks.sort((a, b) => a - b);
       if (!weeks.length) return null;
 
+      // Apply dynamic legend calculations & build per-cell hover tooltips
+      for (const provider of providerMap.values()) {
+        for (const m of provider.weeks.values()) {
+          const volPtCalc = legend.tripVolumeRules.length ? evalPillRules(m.trips, legend.tripVolumeRules) : null;
+          if (volPtCalc !== null) {
+            m.tripVolumePoint = volPtCalc;
+            const rule = legend.tripVolumeRules.find(r => r.points === volPtCalc);
+            m.tooltips.tripVolume = `Trips: ${(m.trips ?? 0).toLocaleString()} → ${rule ? rule.label : `${volPtCalc} pt`}`;
+          }
+
+          const compRate = m.locationReportedPercent !== null ? m.locationReportedPercent
+            : (m.trips > 0 && m.locationTrips !== null ? m.locationTrips / m.trips : null);
+          const compPtCalc = legend.tripCompRules.length ? evalPillRules(compRate, legend.tripCompRules) : null;
+          if (compPtCalc !== null) {
+            m.locationPoint = compPtCalc;
+            const rule = legend.tripCompRules.find(r => r.points === compPtCalc);
+            m.tooltips.tripCompliance = `Compliance: ${compRate !== null ? (compRate * 100).toFixed(1) + '%' : '—'} → ${rule ? rule.label : `${compPtCalc} pt`}`;
+          }
+
+          const pingRate = m.pingReportedPercent !== null ? m.pingReportedPercent
+            : (m.trips > 0 && m.pingTrips !== null ? m.pingTrips / m.trips : null);
+          const pingPtCalc = legend.pingRules.length ? evalPillRules(pingRate, legend.pingRules) : null;
+          if (pingPtCalc !== null) {
+            m.pingPoint = pingPtCalc;
+            const rule = legend.pingRules.find(r => r.points === pingPtCalc);
+            m.tooltips.pingsPerHour = `12 Pings/Hr: ${pingRate !== null ? (pingRate * 100).toFixed(2) + '%' : '—'} → ${rule ? rule.label : `${pingPtCalc} pt`}`;
+          }
+
+          if (legend.invalidRules.parsed) {
+            const invCalc = calculateInvalidPoint(m.validVehicles, m.invalidVehicles, m.correctedVehicles, legend.invalidRules);
+            if (invCalc.point !== null) {
+              m.invalidPerformancePoint = invCalc.point;
+              m.tooltips.invalidValidPerformance = invCalc.detail;
+            }
+          }
+
+          if (legend.weights.parsed &&
+              m.tripVolumePoint !== null && m.pingPoint !== null &&
+              m.invalidPerformancePoint !== null && m.locationPoint !== null) {
+            const w = legend.weights;
+            const sVol = m.tripVolumePoint * w.vol;
+            const sPing = m.pingPoint * w.pings;
+            const sInv = m.invalidPerformancePoint * w.invalid;
+            const sComp = m.locationPoint * w.comp;
+            const total = Math.round((sVol + sPing + sInv + sComp) * 100) / 100;
+            m.score = total;
+            m.tooltips.weightedScore =
+              `(${m.tripVolumePoint} × ${w.vol.toFixed(2)}) + (${m.pingPoint} × ${w.pings.toFixed(2)}) + (${m.invalidPerformancePoint.toFixed(1)} × ${w.invalid.toFixed(2)}) + (${m.locationPoint} × ${w.comp.toFixed(2)})\n` +
+              `= ${sVol.toFixed(2)} + ${sPing.toFixed(2)} + ${sInv.toFixed(2)} + ${sComp.toFixed(2)} = ${total.toFixed(2)} / 5.00`;
+            m.tooltips.rank = 'Dense ranked by Weighted Score (desc), tie-breaker: 12 Pings/Hr point (desc)';
+          }
+        }
+      }
+
+      // Top 10 section
       const topTen = [];
-      const topTenSection = sections.find(section => section.type === 'topTen');
+      const topTenSection = sections.find(s => s.type === 'topTen');
       if (topTenSection) {
         const topTenHeader = rows[headerIndex + 1] || [];
-        const regionEnd = sections.find(section => section.start > topTenSection.start)?.start ??
-          Math.max(...topTenHeader.map((_, column) => column)) + 1;
+        const regionEnd = sections.find(s => s.start > topTenSection.start)?.start ?? Math.max(...topTenHeader.map((_, c) => c)) + 1;
         const columns = {};
         for (let column = topTenSection.start; column < regionEnd; column++) {
           const label = String(topTenHeader[column] ?? '').trim().toLowerCase();
@@ -1533,34 +1630,34 @@
         name: provider.name,
         weeks: weeks.map(week => provider.weeks.get(week) || {
           week,
-          trips: null,
-          locationTrips: null,
-          locationReportedPercent: null,
-          locationPoint: null,
-          tripVolumePoint: null,
-          pingTrips: null,
-          pingReportedPercent: null,
-          pingPoint: null,
-          validVehicles: null,
-          invalidVehicles: null,
-          correctedVehicles: null,
-          invalidPerformancePoint: null,
-          score: null,
-          rank: null
+          trips: null, locationTrips: null, locationReportedPercent: null, locationPoint: null,
+          tripVolumePoint: null, pingTrips: null, pingReportedPercent: null, pingPoint: null,
+          validVehicles: null, invalidVehicles: null, correctedVehicles: null,
+          invalidPerformancePoint: null, score: null, rank: null, tooltips: {}
         })
       }));
-      return providers.length ? { weeks, providers, topTen, pointFormulas } : null;
+      return providers.length ? { weeks, providers, topTen, legend } : null;
     }
 
     function destroyWeeklySummaryCharts() {
-      if (weeklyTripsChartInstance) weeklyTripsChartInstance.destroy();
-      if (weeklyComplianceChartInstance) weeklyComplianceChartInstance.destroy();
-      if (weeklyInvalidChartInstance) weeklyInvalidChartInstance.destroy();
-      if (weeklyScoreChartInstance) weeklyScoreChartInstance.destroy();
+      [
+        weeklyTripsChartInstance,
+        weeklyComplianceChartInstance,
+        weeklyInvalidChartInstance,
+        weeklyScoreChartInstance,
+        weeklyVolPointChartInstance,
+        weeklyPingPointChartInstance,
+        weeklyCompPointChartInstance,
+        weeklyInvPointChartInstance
+      ].forEach(c => { if (c) c.destroy(); });
       weeklyTripsChartInstance = null;
       weeklyComplianceChartInstance = null;
       weeklyInvalidChartInstance = null;
       weeklyScoreChartInstance = null;
+      weeklyVolPointChartInstance = null;
+      weeklyPingPointChartInstance = null;
+      weeklyCompPointChartInstance = null;
+      weeklyInvPointChartInstance = null;
     }
 
     function getSelectedSummaryWeek() {
@@ -1570,21 +1667,21 @@
     function getSelectedSummaryProvider() {
       const selected = $('summaryProviderSearch').value.trim();
       if (!selected) return null;
-      return weeklySummaryData.providers.find(provider =>
-        provider.name.localeCompare(selected, undefined, { sensitivity: 'base' }) === 0
+      return weeklySummaryData.providers.find(p =>
+        p.name.localeCompare(selected, undefined, { sensitivity: 'base' }) === 0
       )?.name ?? null;
     }
 
     function aggregateProviderSummary(provider, selectedWeek) {
       const selectedWeeks = selectedWeek === null
         ? provider.weeks
-        : provider.weeks.filter(week => week.week === selectedWeek);
-      const sum = key => selectedWeeks.reduce((total, week) => total + (week[key] ?? 0), 0);
+        : provider.weeks.filter(w => w.week === selectedWeek);
+      const sum = key => selectedWeeks.reduce((total, w) => total + (w[key] ?? 0), 0);
       const average = key => {
-        const values = selectedWeeks.filter(week => week[key] !== null && Number.isFinite(week[key]))
-          .map(week => week[key]);
-        return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
+        const vals = selectedWeeks.filter(w => w[key] !== null && Number.isFinite(w[key])).map(w => w[key]);
+        return vals.length ? vals.reduce((t, v) => t + v, 0) / vals.length : null;
       };
+      const singleTooltips = selectedWeeks.length === 1 ? (selectedWeeks[0].tooltips || {}) : {};
       return {
         trips: sum('trips'),
         locationTrips: sum('locationTrips'),
@@ -1597,29 +1694,22 @@
         pingPoint: average('pingPoint'),
         invalidPerformancePoint: average('invalidPerformancePoint'),
         score: average('score'),
-        rank: average('rank')
+        rank: average('rank'),
+        tooltips: singleTooltips
       };
     }
 
     function getWeeklySummaryStats(selectedWeek, selectedProvider = null) {
       const providers = weeklySummaryData.providers
-        .filter(provider => selectedProvider === null || provider.name === selectedProvider);
-      const aggregates = providers.map(provider => aggregateProviderSummary(provider, selectedWeek));
-      const sum = key => aggregates.reduce((total, item) => total + item[key], 0);
-      const activeWeeks = providers.flatMap(provider =>
-        selectedWeek === null
-          ? provider.weeks.filter(week => week.trips > 0)
-          : provider.weeks.filter(week => week.week === selectedWeek && week.trips > 0)
+        .filter(p => selectedProvider === null || p.name === selectedProvider);
+      const aggregates = providers.map(p => aggregateProviderSummary(p, selectedWeek));
+      const sum = key => aggregates.reduce((t, item) => t + item[key], 0);
+      const selectedWeeks = providers.flatMap(p =>
+        selectedWeek === null ? p.weeks : p.weeks.filter(w => w.week === selectedWeek)
       );
-      const selectedWeeks = providers.flatMap(provider =>
-        selectedWeek === null
-          ? provider.weeks
-          : provider.weeks.filter(week => week.week === selectedWeek)
-      );
-      const average = (key, sourceWeeks = activeWeeks) => {
-        const values = sourceWeeks.map(week => week[key])
-          .filter(value => value !== null && Number.isFinite(value));
-        return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
+      const average = key => {
+        const vals = selectedWeeks.map(w => w[key]).filter(v => v !== null && Number.isFinite(v));
+        return vals.length ? vals.reduce((t, v) => t + v, 0) / vals.length : null;
       };
       const totalTrips = sum('trips');
       const locatedTrips = sum('locationTrips');
@@ -1637,14 +1727,15 @@
         validVehicles: sum('validVehicles'),
         invalidVehicles,
         correctedVehicles,
-        unresolvedVehicles: Math.max(0, invalidVehicles - correctedVehicles),
-        correctionRate: invalidVehicles > 0 ? correctedVehicles / invalidVehicles : null,
-        activeProviders: providers.filter(provider =>
-          (selectedWeek === null ? provider.weeks : provider.weeks.filter(week => week.week === selectedWeek))
-            .some(week => week.trips > 0)
+        activeProviders: providers.filter(p =>
+          (selectedWeek === null ? p.weeks : p.weeks.filter(w => w.week === selectedWeek)).some(w => w.trips > 0)
         ).length,
-        avgScore: average('score', selectedWeeks),
-        avgRank: average('rank', selectedWeeks)
+        avgVolPoint: average('tripVolumePoint'),
+        avgCompPoint: average('locationPoint'),
+        avgPingPoint: average('pingPoint'),
+        avgInvPoint: average('invalidPerformancePoint'),
+        avgScore: average('score'),
+        avgRank: average('rank')
       };
     }
 
@@ -1656,12 +1747,10 @@
       if (previous === null || current === null) return 'No prior-week comparison';
       const delta = current - previous;
       const sign = delta > 0 ? '+' : '';
-      if (type === 'percent') return `${sign}${(delta * 100).toFixed(1)} pts vs Week ${previousWeek}`;
       if (type === 'relative') {
         if (previous === 0) return `${sign}${delta.toLocaleString()} vs Week ${previousWeek}`;
         return `${sign}${((delta / Math.abs(previous)) * 100).toFixed(1)}% vs Week ${previousWeek}`;
       }
-      if (type === 'score') return `${sign}${delta.toFixed(2)} pts vs Week ${previousWeek}`;
       return `${sign}${delta.toLocaleString()} vs Week ${previousWeek}`;
     }
 
@@ -1691,17 +1780,22 @@
         (stats.missedPingTrips ? ` · ${Math.round(stats.missedPingTrips).toLocaleString()} had fewer` : '');
       $('summaryCorrections').textContent = Math.round(stats.validVehicles).toLocaleString();
       $('summaryCorrectionRate').textContent =
-        `${Math.round(stats.invalidVehicles).toLocaleString()} invalid` +
-        ` · ${Math.round(stats.correctedVehicles).toLocaleString()} corrected`;
+        `${Math.round(stats.invalidVehicles).toLocaleString()} invalid · ${Math.round(stats.correctedVehicles).toLocaleString()} corrected`;
       $('summaryScore').textContent = stats.avgScore === null ? '—' : stats.avgScore.toFixed(2);
       $('summaryScoreNote').textContent = selectedWeek === null
         ? 'Average weekly weighted score · out of 5.0'
-        : 'Out of 5.0 · calculated from all four report sections';
+        : 'Out of 5.0 · calculated dynamically from the Point Legend';
       $('summaryTripsNote').textContent = selectedWeek === null
         ? `${weeklySummaryData.weeks.length} weeks combined${selectedProvider ? ` · ${selectedProvider}` : ''}`
         : previousStats
           ? formatSummaryDelta(stats.totalTrips, previousStats.totalTrips, 'relative', previousWeek)
           : `${stats.activeProviders} active provider(s)`;
+
+      const w = weeklySummaryData.legend.weights;
+      if (w.parsed) {
+        $('weightedChartCaption').textContent =
+          `Dynamic weighting: trip volume ${Math.round(w.vol * 100)}% · 12 pings/hr ${Math.round(w.pings * 100)}% · invalid IDs ${Math.round(w.invalid * 100)}% · trip compliance ${Math.round(w.comp * 100)}%`;
+      }
 
       if (selectedProvider) {
         $('summaryScorecardTitle').textContent = `${selectedProvider} scorecard`;
@@ -1719,144 +1813,182 @@
     function renderWeeklySummaryCharts(selectedWeek, selectedProvider) {
       destroyWeeklySummaryCharts();
       const weeks = weeklySummaryData.weeks;
-      const periodStats = weeks.map(week => getWeeklySummaryStats(week, selectedProvider));
-      const labels = weeks.map(week => `Week ${week}`);
-      const highlight = weeks.map(week => selectedWeek !== null && week === selectedWeek);
-      const focusedColor = '#1d4ed8';
-      const optionsForStackedBars = () => ({
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { intersect: false, mode: 'index' },
-        plugins: {
-          selectedWeekHighlight: { index: highlight.findIndex(Boolean) },
-          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: '#475569' } },
-          tooltip: {
-            callbacks: {
-              label: context => `${context.dataset.label}: ${Math.round(context.parsed.y).toLocaleString()}`,
-              footer: items => {
-                const total = items.reduce((sum, item) => sum + item.parsed.y, 0);
-                return total ? `Total trips: ${Math.round(total).toLocaleString()}` : '';
-              }
-            }
-          }
-        },
-        scales: {
-          x: {
-            stacked: true,
-            grid: { display: false },
-            ticks: {
-              color: context => highlight[context.index] ? '#1d4ed8' : '#64748b',
-              font: context => ({ weight: highlight[context.index] ? '700' : '400' })
-            }
-          },
-          y: { stacked: true, beginAtZero: true, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }
-        }
-      });
-      const optionsForGroupedBars = () => {
-        const options = optionsForStackedBars();
-        options.scales.x.stacked = false;
-        options.scales.y.stacked = false;
-        options.plugins.tooltip.callbacks.footer = () => '';
-        options.plugins.legend.onClick = (event, legendItem, legend) => {
-          const chart = legend.chart;
-          const datasetIndex = legendItem.datasetIndex;
-          chart.setDatasetVisibility(datasetIndex, !chart.isDatasetVisible(datasetIndex));
-          chart.update();
-        };
-        return options;
-      };
-      const barColors = color => highlight.map(isSelected => isSelected ? color : `${color}88`);
-      const barBorders = color => highlight.map(isSelected => isSelected ? color : `${color}bb`);
-      const barBorderWidths = () => highlight.map(isSelected => isSelected ? 2 : 0);
+      const periodStats = weeks.map(w => getWeeklySummaryStats(w, selectedProvider));
+      const labels = weeks.map(w => `Week ${w}`);
+      const highlight = weeks.map(w => selectedWeek !== null && w === selectedWeek);
+      const selectedIdx = highlight.findIndex(Boolean);
 
-      weeklyTripsChartInstance = new Chart($('weeklyTripsChart'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { label: 'Trips with at least 1 ping', data: periodStats.map(week => week.locatedTrips), backgroundColor: barColors('#10b981'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
-            { label: 'Trips with 0 pings', data: periodStats.map(week => week.missingLocationTrips), backgroundColor: barColors('#94a3b8'), borderColor: barBorders('#64748b'), borderWidth: barBorderWidths(), borderRadius: 3 }
-          ]
-        },
-        options: optionsForStackedBars()
-      });
-
-      weeklyComplianceChartInstance = new Chart($('weeklyComplianceChart'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { label: 'Trips with 12+ pings per hour', data: periodStats.map(week => week.pingTrips), backgroundColor: barColors('#2563eb'), borderColor: barBorders('#1d4ed8'), borderWidth: barBorderWidths(), borderRadius: 3 },
-            { label: 'Trips with under 12 pings per hour', data: periodStats.map(week => week.missedPingTrips), backgroundColor: barColors('#d97706'), borderColor: barBorders('#92400e'), borderWidth: barBorderWidths(), borderRadius: 3 }
-          ]
-        },
-        options: optionsForStackedBars()
-      });
-
-      weeklyInvalidChartInstance = new Chart($('weeklyInvalidChart'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { label: 'Valid IDs', data: periodStats.map(week => week.validVehicles), backgroundColor: barColors('#059669'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
-            { label: 'Invalid IDs', data: periodStats.map(week => week.invalidVehicles), backgroundColor: barColors('#dc2626'), borderColor: barBorders('#991b1b'), borderWidth: barBorderWidths(), borderRadius: 3 },
-            { label: 'Corrected IDs', data: periodStats.map(week => week.correctedVehicles), backgroundColor: barColors('#1d4ed8'), borderColor: barBorders('#1e40af'), borderWidth: barBorderWidths(), borderRadius: 3 }
-          ]
-        },
-        options: optionsForGroupedBars()
-      });
-
-      weeklyScoreChartInstance = new Chart($('weeklyScoreChart'), {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [{
-            label: selectedProvider || 'Average weighted score',
-            data: periodStats.map(week => week.avgScore),
-            borderColor: focusedColor,
-            backgroundColor: 'rgba(37, 99, 235, 0.12)',
-            pointBackgroundColor: highlight.map(isSelected => isSelected ? '#f59e0b' : focusedColor),
-            pointBorderColor: highlight.map(isSelected => isSelected ? '#92400e' : '#ffffff'),
-            pointBorderWidth: highlight.map(isSelected => isSelected ? 3 : 1),
-            pointRadius: highlight.map(isSelected => isSelected ? 5 : 3),
-            pointHoverRadius: 6,
-            borderWidth: 2,
-            tension: 0.3,
-            spanGaps: true,
-            fill: true
-          }]
-        },
-        options: {
+      if (currentChartMode === 'numbers') {
+        const stackedOpts = () => ({
           responsive: true,
           maintainAspectRatio: false,
           interaction: { intersect: false, mode: 'index' },
           plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: context => `${context.dataset.label}: ${context.parsed.y?.toFixed(2) ?? '—'} / 5.00` } }
+            selectedWeekHighlight: { index: selectedIdx },
+            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: '#475569' } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${Math.round(ctx.parsed.y).toLocaleString()}`,
+                footer: items => {
+                  const total = items.reduce((s, it) => s + it.parsed.y, 0);
+                  return total ? `Total trips: ${Math.round(total).toLocaleString()}` : '';
+                }
+              }
+            }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { color: '#64748b' } },
-            y: { min: 0, max: 5, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: {
+                color: ctx => highlight[ctx.index] ? '#1d4ed8' : '#64748b',
+                font: ctx => ({ weight: highlight[ctx.index] ? '700' : '400' })
+              }
+            },
+            y: { stacked: true, beginAtZero: true, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }
           }
-        }
-      });
+        });
+        const groupedOpts = () => {
+          const opts = stackedOpts();
+          opts.scales.x.stacked = false;
+          opts.scales.y.stacked = false;
+          opts.plugins.tooltip.callbacks.footer = () => '';
+          return opts;
+        };
+        const barColors = c => highlight.map(isSel => isSel ? c : `${c}88`);
+        const barBorders = c => highlight.map(isSel => isSel ? c : `${c}bb`);
+        const barBorderWidths = () => highlight.map(isSel => isSel ? 2 : 0);
+
+        weeklyTripsChartInstance = new Chart($('weeklyTripsChart'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Trips with at least 1 ping', data: periodStats.map(w => w.locatedTrips), backgroundColor: barColors('#10b981'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
+              { label: 'Trips with 0 pings', data: periodStats.map(w => w.missingLocationTrips), backgroundColor: barColors('#94a3b8'), borderColor: barBorders('#64748b'), borderWidth: barBorderWidths(), borderRadius: 3 }
+            ]
+          },
+          options: stackedOpts()
+        });
+
+        weeklyComplianceChartInstance = new Chart($('weeklyComplianceChart'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Trips with 12+ pings/hr', data: periodStats.map(w => w.pingTrips), backgroundColor: barColors('#2563eb'), borderColor: barBorders('#1d4ed8'), borderWidth: barBorderWidths(), borderRadius: 3 },
+              { label: 'Under 12 pings/hr', data: periodStats.map(w => w.missedPingTrips), backgroundColor: barColors('#d97706'), borderColor: barBorders('#92400e'), borderWidth: barBorderWidths(), borderRadius: 3 }
+            ]
+          },
+          options: stackedOpts()
+        });
+
+        weeklyInvalidChartInstance = new Chart($('weeklyInvalidChart'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Valid IDs', data: periodStats.map(w => w.validVehicles), backgroundColor: barColors('#059669'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
+              { label: 'Invalid IDs', data: periodStats.map(w => w.invalidVehicles), backgroundColor: barColors('#dc2626'), borderColor: barBorders('#991b1b'), borderWidth: barBorderWidths(), borderRadius: 3 },
+              { label: 'Corrected IDs', data: periodStats.map(w => w.correctedVehicles), backgroundColor: barColors('#1d4ed8'), borderColor: barBorders('#1e40af'), borderWidth: barBorderWidths(), borderRadius: 3 }
+            ]
+          },
+          options: groupedOpts()
+        });
+      } else {
+        const makeLineChart = (canvasId, label, dataArr, color, bgRgba) => new Chart($(canvasId), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label,
+              data: dataArr,
+              borderColor: color,
+              backgroundColor: bgRgba,
+              pointBackgroundColor: highlight.map(isSel => isSel ? '#f59e0b' : color),
+              pointBorderColor: highlight.map(isSel => isSel ? '#92400e' : '#ffffff'),
+              pointBorderWidth: highlight.map(isSel => isSel ? 3 : 1),
+              pointRadius: highlight.map(isSel => isSel ? 5 : 3.5),
+              pointHoverRadius: 6,
+              borderWidth: 2.2,
+              tension: 0.3,
+              spanGaps: true,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: 'index' },
+            plugins: {
+              selectedWeekHighlight: { index: selectedIdx },
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toFixed(2) : '—'} / 5.00`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#64748b' } },
+              y: { min: 0, max: 5, ticks: { stepSize: 1, color: '#64748b' }, grid: { color: '#e2e8f0' } }
+            }
+          }
+        });
+
+        weeklyScoreChartInstance = makeLineChart(
+          'weeklyScoreChart',
+          selectedProvider || 'Average weighted score',
+          periodStats.map(w => w.avgScore),
+          '#2563eb',
+          'rgba(37, 99, 235, 0.12)'
+        );
+        weeklyVolPointChartInstance = makeLineChart(
+          'weeklyVolPointChart',
+          'Trip volume score',
+          periodStats.map(w => w.avgVolPoint),
+          '#0ea5e9',
+          'rgba(14, 165, 233, 0.10)'
+        );
+        weeklyPingPointChartInstance = makeLineChart(
+          'weeklyPingPointChart',
+          '12 pings/hr score',
+          periodStats.map(w => w.avgPingPoint),
+          '#10b981',
+          'rgba(16, 185, 129, 0.10)'
+        );
+        weeklyCompPointChartInstance = makeLineChart(
+          'weeklyCompPointChart',
+          'Trip compliance score',
+          periodStats.map(w => w.avgCompPoint),
+          '#8b5cf6',
+          'rgba(139, 92, 246, 0.10)'
+        );
+        weeklyInvPointChartInstance = makeLineChart(
+          'weeklyInvPointChart',
+          'Invalid/valid ID score',
+          periodStats.map(w => w.avgInvPoint),
+          '#f59e0b',
+          'rgba(245, 158, 11, 0.10)'
+        );
+      }
     }
 
     function getProviderSummaryRows(selectedWeek, selectedProvider) {
       const showWeekColumn = selectedWeek === null && selectedProvider !== null;
       const separateWeeks = showWeekColumn && weeklySummaryWeekMode !== 'combine';
       const providerSource = weeklySummaryData.providers
-        .filter(provider => selectedProvider === null || provider.name === selectedProvider);
+        .filter(p => selectedProvider === null || p.name === selectedProvider);
       const rows = separateWeeks
-        ? providerSource.flatMap(provider => provider.weeks.map(week => ({
-            name: provider.name,
-            week: week.week,
-            ...aggregateProviderSummary(provider, week.week)
+        ? providerSource.flatMap(p => p.weeks.map(w => ({
+            name: p.name,
+            week: w.week,
+            ...aggregateProviderSummary(p, w.week)
           })))
-        : providerSource.map(provider => ({
-            name: provider.name,
+        : providerSource.map(p => ({
+            name: p.name,
             week: selectedWeek,
-            ...aggregateProviderSummary(provider, selectedWeek)
+            ...aggregateProviderSummary(p, selectedWeek)
           }));
       return { showWeekColumn, separateWeeks, rows };
     }
@@ -1867,15 +1999,13 @@
         const right = b[sort.key];
         if (left === null || left === undefined) return right === null || right === undefined ? a.name.localeCompare(b.name) : 1;
         if (right === null || right === undefined) return -1;
-        const comparison = sort.key === 'name'
+        const cmp = sort.key === 'name'
           ? String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' })
           : left - right;
-        if (comparison === 0) {
-          return a.week !== null && b.week !== null
-            ? a.week - b.week
-            : a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+        if (cmp === 0) {
+          return a.week !== null && b.week !== null ? a.week - b.week : a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
         }
-        return sort.direction === 'desc' ? -comparison : comparison;
+        return sort.direction === 'desc' ? -cmp : cmp;
       });
     }
 
@@ -1885,22 +2015,17 @@
         if (!button) return;
         const key = button.getAttribute(attribute);
         const active = key === sort.key;
-        th.setAttribute('aria-sort', active
-          ? (sort.direction === 'desc' ? 'descending' : 'ascending')
-          : 'none');
-        button.querySelector('.table-sort-indicator').textContent = active
-          ? (sort.direction === 'desc' ? '▼' : '▲')
-          : '↕';
-        button.setAttribute('aria-label', `${button.textContent.replace(/[▼▲↕]/g, '').trim()}, sort ${active && sort.direction === 'desc' ? 'ascending' : 'descending'}`);
+        th.setAttribute('aria-sort', active ? (sort.direction === 'desc' ? 'descending' : 'ascending') : 'none');
+        button.querySelector('.table-sort-indicator').textContent = active ? (sort.direction === 'desc' ? '▼' : '▲') : '↕';
       });
     }
 
     function renderWeeklySummaryTable(selectedWeek, selectedProvider) {
       const { showWeekColumn, separateWeeks, rows } = getProviderSummaryRows(selectedWeek, selectedProvider);
-      const visible = sortProviderSummaryRows(rows.map(row => ({
-        ...row,
-        missingLocationTrips: Math.max(0, row.trips - row.locationTrips),
-        missedPings: Math.max(0, row.trips - row.pingTrips)
+      const visible = sortProviderSummaryRows(rows.map(r => ({
+        ...r,
+        missingLocationTrips: Math.max(0, r.trips - r.locationTrips),
+        missedPings: Math.max(0, r.trips - r.pingTrips)
       })), weeklySummarySort);
       const tbody = $('weeklySummaryTable').querySelector('tbody');
       $('summaryWeekModeWrap').classList.toggle('hidden', !showWeekColumn);
@@ -1916,19 +2041,17 @@
         return;
       }
 
-      tbody.innerHTML = visible.map(provider => {
-        return `<tr>${showWeekColumn ? `<td>${provider.week === null ? 'All weeks' : `Week ${provider.week}`}</td>` : ''}
-          <td class="provider-column">${escapeHtml(provider.name)}</td>
-          <td>${Math.round(provider.trips).toLocaleString()}</td>
-          <td>${Math.round(provider.locationTrips).toLocaleString()}</td>
-          <td>${Math.round(provider.missingLocationTrips).toLocaleString()}</td>
-          <td>${Math.round(provider.pingTrips).toLocaleString()}</td>
-          <td>${Math.round(provider.missedPings).toLocaleString()}</td>
-          <td>${Math.round(provider.validVehicles).toLocaleString()}</td>
-          <td>${Math.round(provider.invalidVehicles).toLocaleString()}</td>
-          <td>${Math.round(provider.correctedVehicles).toLocaleString()}</td>
-        </tr>`;
-      }).join('');
+      tbody.innerHTML = visible.map(p => `<tr>${showWeekColumn ? `<td>${p.week === null ? 'All weeks' : `Week ${p.week}`}</td>` : ''}
+        <td class="provider-column">${escapeHtml(p.name)}</td>
+        <td>${Math.round(p.trips).toLocaleString()}</td>
+        <td>${Math.round(p.locationTrips).toLocaleString()}</td>
+        <td>${Math.round(p.missingLocationTrips).toLocaleString()}</td>
+        <td>${Math.round(p.pingTrips).toLocaleString()}</td>
+        <td>${Math.round(p.missedPings).toLocaleString()}</td>
+        <td>${Math.round(p.validVehicles).toLocaleString()}</td>
+        <td>${Math.round(p.invalidVehicles).toLocaleString()}</td>
+        <td>${Math.round(p.correctedVehicles).toLocaleString()}</td>
+      </tr>`).join('');
     }
 
     function renderWeeklyPointsTable(selectedWeek, selectedProvider) {
@@ -1936,13 +2059,14 @@
       const visible = sortProviderSummaryRows(rows, weeklyPointsSort);
       const table = $('weeklyPointsTable');
       const tbody = table.querySelector('tbody');
-      const formulas = weeklySummaryData.pointFormulas;
-      const fallbackFormula = "No calculation method was provided in this workbook's Point Legend.";
-      const formulaCell = (value, formulaKey, digits = 2) => {
+
+      // Only render tooltip when dynamic formula was actually parsed
+      const formulaCell = (value, explanation, digits = 2) => {
         const display = value === null || !Number.isFinite(value) ? '—' : value.toFixed(digits);
-        const explanation = formulas[formulaKey] || fallbackFormula;
+        if (!explanation) return display;
         return `<span class="formula-value" tabindex="0" title="${escapeHtml(explanation)}" aria-label="${escapeHtml(`${display}. ${explanation}`)}">${display}</span>`;
       };
+
       $('pointsWeekHeader').classList.toggle('hidden', !showWeekColumn);
       $('weeklyPointsInfo').textContent = selectedProvider
         ? (separateWeeks ? `${visible.length} weekly records` : `${visible.length} selected provider`)
@@ -1952,18 +2076,20 @@
         tbody.innerHTML = `<tr><td class="weekly-empty" colspan="${showWeekColumn ? 9 : 8}">No providers match this selection.</td></tr>`;
         return;
       }
-      tbody.innerHTML = visible.map(provider => {
-        const rank = provider.rank === null || !Number.isFinite(provider.rank)
+
+      tbody.innerHTML = visible.map(p => {
+        const tt = p.tooltips || {};
+        const rank = p.rank === null || !Number.isFinite(p.rank)
           ? null
-          : (selectedWeek === null ? provider.rank.toFixed(1) : String(Math.round(provider.rank)));
-        return `<tr>${showWeekColumn ? `<td>${provider.week === null ? 'All weeks' : `Week ${provider.week}`}</td>` : ''}
-          <td class="provider-column">${escapeHtml(provider.name)}</td>
-          <td>${formulaCell(provider.tripVolumePoint, 'tripVolume', 2)}</td>
-          <td>${formulaCell(provider.tripCompliancePoint, 'tripCompliance', 2)}</td>
-          <td>${formulaCell(provider.pingPoint, 'pingsPerHour', 2)}</td>
-          <td>${formulaCell(provider.invalidPerformancePoint, 'invalidValidPerformance', 2)}</td>
-          <td>${formulaCell(provider.score, 'weightedScore', 2)}</td>
-          <td>${formulaCell(rank === null ? null : Number(rank), 'rank', rank?.includes('.') ? 1 : 0)}</td>
+          : (selectedWeek === null ? p.rank.toFixed(1) : String(Math.round(p.rank)));
+        return `<tr>${showWeekColumn ? `<td>${p.week === null ? 'All weeks' : `Week ${p.week}`}</td>` : ''}
+          <td class="provider-column">${escapeHtml(p.name)}</td>
+          <td>${formulaCell(p.tripVolumePoint, tt.tripVolume, 2)}</td>
+          <td>${formulaCell(p.tripCompliancePoint, tt.tripCompliance, 2)}</td>
+          <td>${formulaCell(p.pingPoint, tt.pingsPerHour, 2)}</td>
+          <td>${formulaCell(p.invalidPerformancePoint, tt.invalidValidPerformance, 2)}</td>
+          <td>${formulaCell(p.score, tt.weightedScore, 2)}</td>
+          <td>${formulaCell(rank === null ? null : Number(rank), tt.rank, rank?.includes('.') ? 1 : 0)}</td>
         </tr>`;
       }).join('');
     }
@@ -1976,20 +2102,19 @@
         tbody.innerHTML = '<tr><td class="weekly-empty" colspan="6">This report does not include a separate overall top 10 table.</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map(provider => {
-        const highlighted = selectedProvider && provider.name === selectedProvider ? ' class="selected-provider"' : '';
-        const score = provider.avgScore === null ? '—' : provider.avgScore.toFixed(2);
-        const rank = Math.round(provider.rank);
+      tbody.innerHTML = rows.map(p => {
+        const highlighted = selectedProvider && p.name === selectedProvider ? ' class="selected-provider"' : '';
+        const score = p.avgScore === null ? '—' : p.avgScore.toFixed(2);
+        const rank = Math.round(p.rank);
         const rankClass = rank === 1 ? ' gold' : rank === 2 ? ' silver' : rank === 3 ? ' bronze' : '';
-        const scoreClass = provider.avgScore === null ? '' :
-          (provider.avgScore >= 4 ? 'strong' : (provider.avgScore >= 2.5 ? 'steady' : 'attention'));
+        const scoreClass = p.avgScore === null ? '' : (p.avgScore >= 4 ? 'strong' : (p.avgScore >= 2.5 ? 'steady' : 'attention'));
         return `<tr${highlighted}>
           <td><span class="rank-badge${rankClass}">${rank}</span></td>
-          <td>${escapeHtml(provider.name)}</td>
-          <td>${provider.weeksInTopTen === null ? '—' : Math.round(provider.weeksInTopTen)}</td>
-          <td>${provider.avgRank === null ? '—' : provider.avgRank.toFixed(1)}</td>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${p.weeksInTopTen === null ? '—' : Math.round(p.weeksInTopTen)}</td>
+          <td>${p.avgRank === null ? '—' : p.avgRank.toFixed(1)}</td>
           <td><span class="score-pill ${scoreClass}">${score}</span></td>
-          <td>${provider.bestRank === null ? '—' : Math.round(provider.bestRank)}</td>
+          <td>${p.bestRank === null ? '—' : Math.round(p.bestRank)}</td>
         </tr>`;
       }).join('');
     }
@@ -2016,10 +2141,7 @@
         const buffer = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onprogress = e => {
-            if (e.lengthComputable) {
-              const pct = 5 + (e.loaded / e.total) * 30;
-              setProgress(pct, `Reading ${file.name}...`);
-            }
+            if (e.lengthComputable) setProgress(5 + (e.loaded / e.total) * 30, `Reading ${file.name}...`);
           };
           reader.onload = () => resolve(reader.result);
           reader.onerror = () => reject(reader.error || new Error('Failed to read file.'));
@@ -2028,7 +2150,6 @@
         });
 
         setProgress(40, `Parsing ${file.name} in the background...`, { indeterminate: true });
-        $('progressDetail').textContent = 'Large workbooks can take a while to parse. You can keep using this tab.';
         await nextFrame();
 
         const parsed = await parseWorkbookInWorker(buffer, progress => {
@@ -2037,30 +2158,28 @@
         });
         workbook = {
           SheetNames: parsed.sheetNames,
-          Sheets: Object.fromEntries(parsed.sheets.map(sheet => [sheet.name, sheet.rows]))
+          Sheets: Object.fromEntries(parsed.sheets.map(s => [s.name, s.rows]))
         };
         weeklySummaryData = parseWeeklySummary(workbook.Sheets[workbook.SheetNames[0]]);
 
         setProgress(84, weeklySummaryData ? 'Preparing weekly scorecard...' : 'Detecting tables...');
-        $('progressDetail').textContent = weeklySummaryData
-          ? `${weeklySummaryData.providers.length} providers · ${weeklySummaryData.weeks.length} weeks · raw detail tabs skipped`
-          : `${workbook.SheetNames.length} sheet(s) ready · finding tables in the first sheet`;
         await nextFrame();
 
         setProgress(90, 'Building your dashboard...');
         await nextFrame();
+
         if (weeklySummaryData) {
           const firstWeek = weeklySummaryData.weeks[0];
           const lastWeek = weeklySummaryData.weeks[weeklySummaryData.weeks.length - 1];
           $('summaryWeekSelect').innerHTML = [
             `<option value="all">All weeks (${firstWeek}–${lastWeek})</option>`,
-            ...weeklySummaryData.weeks.map(week => `<option value="${week}">Week ${week}</option>`)
+            ...weeklySummaryData.weeks.map(w => `<option value="${w}">Week ${w}</option>`)
           ].join('');
           $('summaryProviderOptions').innerHTML = weeklySummaryData.providers
-              .map(provider => provider.name)
-              .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
-              .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
-              .join('');
+            .map(p => p.name)
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+            .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
+            .join('');
           $('summaryWeekSelect').value = 'all';
           $('summaryProviderSearch').value = '';
           weeklySummaryWeekMode = 'separate';
@@ -2068,10 +2187,10 @@
           weeklySummarySort = { key: 'trips', direction: 'desc' };
           weeklyPointsSort = { key: 'score', direction: 'desc' };
           $('weeklySummaryDashboard').classList.remove('hidden');
+          setChartMode(currentChartMode);
           renderWeeklySummaryDashboard();
         } else {
-          const sheetSelect = $('sheetSelect');
-          sheetSelect.innerHTML = workbook.SheetNames
+          $('sheetSelect').innerHTML = workbook.SheetNames
             .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
             .join('');
           loadSheet(workbook.SheetNames[0]);
@@ -2082,18 +2201,15 @@
         setProgress(100, 'Workbook ready', { done: true });
 
         const fileSummary = weeklySummaryData
-          ? `Loaded ${file.name} (${formatBytes(file.size)}) · weekly summary for ${weeklySummaryData.providers.length} providers · raw tabs skipped`
-          : `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${parsed.sourceSheetCount} sheet(s) • ${detectedTables.length} table(s) detected on current sheet`;
-        $('progressDetail').textContent = 'Your workbook was processed locally and was not uploaded.';
+          ? `Loaded ${file.name} (${formatBytes(file.size)}) · weekly summary for ${weeklySummaryData.providers.length} providers`
+          : `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${parsed.sourceSheetCount} sheet(s)`;
         $('loadedFileLabel').textContent = fileSummary;
         $('loadedFileLabel').classList.remove('hidden');
         $('uploadMenu').classList.remove('hidden');
         $('uploadCard').classList.add('complete');
       } catch (err) {
         stopTimer();
-        const message = err instanceof Error ? err.message : String(err);
-        setProgress(100, 'Unable to load file: ' + message, { error: true });
-        $('progressDetail').textContent = 'Check the file and try again. Your data stays on this device.';
+        setProgress(100, 'Unable to load file: ' + (err?.message || String(err)), { error: true });
       } finally {
         isUploading = false;
         fileInput.disabled = false;
@@ -2101,67 +2217,41 @@
       }
     }
 
-    // Detect stacked tables separated by blank rows inside a sheet
+    // Generic table explorer helpers
     function detectTablesInSheet(aoa) {
       const blocks = [];
       let current = [];
-
       const isRowEmpty = r => !r || r.every(c => String(c ?? '').trim() === '');
-
       for (let i = 0; i < aoa.length; i++) {
         if (isRowEmpty(aoa[i])) {
-          if (current.length) {
-            blocks.push({ startRow: i - current.length + 1, rows: current });
-            current = [];
-          }
-        } else {
-          current.push(aoa[i]);
-        }
+          if (current.length) { blocks.push({ startRow: i - current.length + 1, rows: current }); current = []; }
+        } else current.push(aoa[i]);
       }
-      if (current.length) {
-        blocks.push({ startRow: aoa.length - current.length + 1, rows: current });
-      }
-
+      if (current.length) blocks.push({ startRow: aoa.length - current.length + 1, rows: current });
       const tables = [];
       for (let i = 0; i < blocks.length; i++) {
         const b = blocks[i];
-        const nonEmptyInFirst = b.rows[0].filter(c => String(c ?? '').trim() !== '');
-
+        const nonEmpty = b.rows[0].filter(c => String(c ?? '').trim() !== '');
         let tableName = `Table ${tables.length + 1} (Row ${b.startRow})`;
         let dataRows = b.rows;
-
-        if (b.rows.length === 1 && nonEmptyInFirst.length <= 2 && blocks[i + 1]) {
-          const next = blocks[i + 1];
-          tables.push({
-            name: String(nonEmptyInFirst.join(' ')).trim(),
-            rows: next.rows
-          });
-          i++;
-          continue;
-        } else if (b.rows.length > 1 && nonEmptyInFirst.length === 1) {
-          tableName = String(nonEmptyInFirst[0]).trim();
+        if (b.rows.length === 1 && nonEmpty.length <= 2 && blocks[i + 1]) {
+          tables.push({ name: String(nonEmpty.join(' ')).trim(), rows: blocks[i + 1].rows });
+          i++; continue;
+        } else if (b.rows.length > 1 && nonEmpty.length === 1) {
+          tableName = String(nonEmpty[0]).trim();
           dataRows = b.rows.slice(1);
         }
-
-        if (dataRows.length >= 2) {
-          tables.push({ name: tableName, rows: dataRows });
-        }
+        if (dataRows.length >= 2) tables.push({ name: tableName, rows: dataRows });
       }
-
-      if (!tables.length && aoa.length) {
-        tables.push({ name: 'Full Sheet', rows: aoa.filter(r => !isRowEmpty(r)) });
-      }
+      if (!tables.length && aoa.length) tables.push({ name: 'Full Sheet', rows: aoa.filter(r => !isRowEmpty(r)) });
       return tables;
     }
 
     function loadSheet(sheetName) {
       detectedTables = detectTablesInSheet(workbook.Sheets[sheetName]);
-
-      const tableSelect = $('tableSelect');
-      tableSelect.innerHTML = detectedTables
+      $('tableSelect').innerHTML = detectedTables
         .map((t, idx) => `<option value="${idx}">${escapeHtml(t.name)} (${Math.max(0, t.rows.length - 1)} rows)</option>`)
         .join('');
-
       $('headerRowInput').value = 1;
       loadTable(0);
     }
@@ -2169,25 +2259,14 @@
     function loadTable(index) {
       const tbl = detectedTables[index];
       if (!tbl || !tbl.rows.length) return;
-
       const headerIdx = Math.max(0, Math.min(tbl.rows.length - 1, Number($('headerRowInput').value) - 1));
       const rawHeaders = tbl.rows[headerIdx] || [];
       const colCount = Math.max(rawHeaders.length, ...tbl.rows.slice(headerIdx + 1).map(r => r.length));
-
       currentHeaders = [];
-      for (let c = 0; c < colCount; c++) {
-        const h = String(rawHeaders[c] ?? '').trim();
-        currentHeaders.push(h || `Column ${c + 1}`);
-      }
-
+      for (let c = 0; c < colCount; c++) currentHeaders.push(String(rawHeaders[c] ?? '').trim() || `Column ${c + 1}`);
       currentRows = tbl.rows.slice(headerIdx + 1)
         .filter(r => r.some(c => String(c ?? '').trim() !== ''))
-        .map(r => {
-          const obj = {};
-          currentHeaders.forEach((h, c) => { obj[h] = r[c] ?? ''; });
-          return obj;
-        });
-
+        .map(r => { const obj = {}; currentHeaders.forEach((h, c) => { obj[h] = r[c] ?? ''; }); return obj; });
       detectNumericCols();
       populateAxisSelectors();
       buildSliders();
@@ -2203,20 +2282,17 @@
     }
 
     function detectNumericCols() {
-      numericCols = currentHeaders.filter(h => {
-        const vals = currentRows.map(r => parseNum(r[h])).filter(n => !isNaN(n));
-        return vals.length >= Math.max(1, currentRows.length * 0.4);
-      });
+      numericCols = currentHeaders.filter(h =>
+        currentRows.map(r => parseNum(r[h])).filter(n => !isNaN(n)).length >= Math.max(1, currentRows.length * 0.4)
+      );
     }
 
     function populateAxisSelectors() {
-      const xSel = $('xColSelect');
-      const ySel = $('yColSelect');
-      xSel.innerHTML = currentHeaders.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      $('xColSelect').innerHTML = currentHeaders.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
       const yOptions = numericCols.length ? numericCols : currentHeaders;
-      ySel.innerHTML = yOptions.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
-      if (numericCols.length && xSel.value === ySel.value && currentHeaders.length > 1) {
-        xSel.value = currentHeaders.find(h => h !== ySel.value) || currentHeaders[0];
+      $('yColSelect').innerHTML = yOptions.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      if (numericCols.length && $('xColSelect').value === $('yColSelect').value && currentHeaders.length > 1) {
+        $('xColSelect').value = currentHeaders.find(h => h !== $('yColSelect').value) || currentHeaders[0];
       }
     }
 
@@ -2224,37 +2300,26 @@
       const host = $('numericSlidersHost');
       host.innerHTML = '';
       rangeFilters = {};
-
       numericCols.slice(0, 2).forEach(col => {
         const nums = currentRows.map(r => parseNum(r[col])).filter(n => !isNaN(n));
         if (!nums.length) return;
         const min = Math.floor(Math.min(...nums));
         const max = Math.ceil(Math.max(...nums));
         if (min === max) return;
-
         rangeFilters[col] = { min, max, curMin: min, curMax: max };
-
         const box = document.createElement('div');
         box.className = 'slider-box';
         box.innerHTML = `
-          <div class="slider-header">
-            <span>${escapeHtml(col)}</span>
-            <span id="lbl-${escapeHtml(col)}">${min} – ${max}</span>
-          </div>
+          <div class="slider-header"><span>${escapeHtml(col)}</span><span id="lbl-${escapeHtml(col)}">${min} – ${max}</span></div>
           <div class="dual-range">
-            <small>Min</small>
-            <input type="range" min="${min}" max="${max}" value="${min}" data-col="${escapeHtml(col)}" data-bound="min" />
-            <small>Max</small>
-            <input type="range" min="${min}" max="${max}" value="${max}" data-col="${escapeHtml(col)}" data-bound="max" />
-          </div>
-        `;
+            <small>Min</small><input type="range" min="${min}" max="${max}" value="${min}" data-col="${escapeHtml(col)}" data-bound="min" />
+            <small>Max</small><input type="range" min="${min}" max="${max}" value="${max}" data-col="${escapeHtml(col)}" data-bound="max" />
+          </div>`;
         host.appendChild(box);
       });
-
       host.querySelectorAll('input[type="range"]').forEach(inp => {
         inp.addEventListener('input', e => {
-          const col = e.target.dataset.col;
-          const bound = e.target.dataset.bound;
+          const { col, bound } = e.target.dataset;
           const val = Number(e.target.value);
           const f = rangeFilters[col];
           if (bound === 'min') f.curMin = Math.min(val, f.curMax);
@@ -2263,7 +2328,6 @@
           renderDashboard();
         });
       });
-
       const topSlider = $('topNSlider');
       topSlider.max = Math.max(10, Math.min(100, currentRows.length || 10));
       topSlider.value = topSlider.max;
@@ -2273,16 +2337,12 @@
     function getFilteredRows() {
       const q = $('searchInput').value.trim().toLowerCase();
       const hideTotals = $('excludeTotals').checked;
-
       return currentRows.filter(row => {
         if (hideTotals) {
           const firstVals = Object.values(row).slice(0, 2).map(v => String(v ?? '').toLowerCase());
           if (firstVals.some(v => v === 'total' || v === 'grand total' || v.startsWith('total '))) return false;
         }
-        if (q) {
-          const match = Object.values(row).some(v => String(v ?? '').toLowerCase().includes(q));
-          if (!match) return false;
-        }
+        if (q && !Object.values(row).some(v => String(v ?? '').toLowerCase().includes(q))) return false;
         for (const col of Object.keys(rangeFilters)) {
           const f = rangeFilters[col];
           const n = parseNum(row[col]);
@@ -2294,10 +2354,7 @@
 
     function aggregateData(rows, xCol, yCol, agg) {
       if (agg === 'raw') {
-        return {
-          labels: rows.map((r, i) => String(r[xCol] || `Row ${i + 1}`)),
-          values: rows.map(r => parseNum(r[yCol]) || 0)
-        };
+        return { labels: rows.map((r, i) => String(r[xCol] || `Row ${i + 1}`)), values: rows.map(r => parseNum(r[yCol]) || 0) };
       }
       const groups = new Map();
       rows.forEach(r => {
@@ -2323,22 +2380,15 @@
       const token = ++tableRenderToken;
       const thead = $('dataTable').querySelector('thead');
       const tbody = $('dataTable').querySelector('tbody');
-
       thead.innerHTML = '<tr>' + currentHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
       tbody.innerHTML = '';
-
       const maxRows = Math.min(rows.length, 500);
-      const chunkSize = 100;
       let idx = 0;
-
-      $('tableRowInfo').textContent = rows.length > maxRows
-        ? `Showing first ${maxRows} of ${rows.length} filtered rows`
-        : `Showing ${rows.length} filtered rows`;
-
+      $('tableRowInfo').textContent = rows.length > maxRows ? `Showing first ${maxRows} of ${rows.length} filtered rows` : `Showing ${rows.length} filtered rows`;
       function appendChunk() {
         if (token !== tableRenderToken) return;
         const frag = document.createDocumentFragment();
-        const end = Math.min(idx + chunkSize, maxRows);
+        const end = Math.min(idx + 100, maxRows);
         for (; idx < end; idx++) {
           const tr = document.createElement('tr');
           const r = rows[idx];
@@ -2346,9 +2396,7 @@
           frag.appendChild(tr);
         }
         tbody.appendChild(frag);
-        if (idx < maxRows) {
-          requestAnimationFrame(appendChunk);
-        }
+        if (idx < maxRows) requestAnimationFrame(appendChunk);
       }
       if (maxRows > 0) requestAnimationFrame(appendChunk);
     }
@@ -2358,7 +2406,6 @@
       const xCol = $('xColSelect').value;
       const yCol = $('yColSelect').value;
       const agg = $('aggSelect').value;
-
       const yNums = rows.map(r => parseNum(r[yCol])).filter(n => !isNaN(n));
       const sum = yNums.reduce((a, b) => a + b, 0);
       const avg = yNums.length ? sum / yNums.length : 0;
@@ -2373,10 +2420,7 @@
       const topN = Number(topSlider.value);
       const showAll = topN >= Number(topSlider.max);
       $('topNLabel').textContent = showAll ? `All (${labels.length})` : `Top ${topN}`;
-      if (!showAll) {
-        labels = labels.slice(0, topN);
-        values = values.slice(0, topN);
-      }
+      if (!showAll) { labels = labels.slice(0, topN); values = values.slice(0, topN); }
 
       const pType = $('primaryTypeSelect').value;
       const sType = $('secondaryTypeSelect').value;
@@ -2387,56 +2431,23 @@
       const pChartType = pType === 'hbar' ? 'bar' : (pType === 'area' ? 'line' : pType);
       primaryChartInstance = new Chart($('primaryChart'), {
         type: pChartType,
-        data: {
-          labels,
-          datasets: [{
-            label: yCol,
-            data: values,
-            backgroundColor: pChartType === 'line' ? 'rgba(37,99,235,0.18)' : PALETTE,
-            borderColor: '#2563eb',
-            borderWidth: 2,
-            fill: pType === 'area',
-            tension: 0.25
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          indexAxis: pType === 'hbar' ? 'y' : 'x',
-          plugins: { legend: { display: false } }
-        }
+        data: { labels, datasets: [{ label: yCol, data: values, backgroundColor: pChartType === 'line' ? 'rgba(37,99,235,0.18)' : PALETTE, borderColor: '#2563eb', borderWidth: 2, fill: pType === 'area', tension: 0.25 }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: pType === 'hbar' ? 'y' : 'x', plugins: { legend: { display: false } } }
       });
 
       if (secondaryChartInstance) secondaryChartInstance.destroy();
-      const sLabels = labels.slice(0, 12);
-      const sValues = values.slice(0, 12);
       secondaryChartInstance = new Chart($('secondaryChart'), {
         type: sType === 'hbar' ? 'bar' : sType,
-        data: {
-          labels: sLabels,
-          datasets: [{
-            label: yCol,
-            data: sValues,
-            backgroundColor: PALETTE
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          indexAxis: sType === 'hbar' ? 'y' : 'x',
-          plugins: {
-            legend: { display: sType !== 'hbar', position: 'bottom' }
-          }
-        }
+        data: { labels: labels.slice(0, 12), datasets: [{ label: yCol, data: values.slice(0, 12), backgroundColor: PALETTE }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: sType === 'hbar' ? 'y' : 'x', plugins: { legend: { display: sType !== 'hbar', position: 'bottom' } } }
       });
 
       renderTableChunked(rows);
     }
 
     function downloadChart(canvasId, filename) {
-      const url = $(canvasId).toDataURL('image/png');
       const a = document.createElement('a');
-      a.href = url;
+      a.href = $(canvasId).toDataURL('image/png');
       a.download = filename;
       a.click();
     }
@@ -2451,10 +2462,7 @@
 
     // Event bindings
     $('sheetSelect').addEventListener('change', e => loadSheet(e.target.value));
-    $('tableSelect').addEventListener('change', e => {
-      $('headerRowInput').value = 1;
-      loadTable(Number(e.target.value));
-    });
+    $('tableSelect').addEventListener('change', e => { $('headerRowInput').value = 1; loadTable(Number(e.target.value)); });
     $('headerRowInput').addEventListener('change', () => loadTable(Number($('tableSelect').value)));
     ['xColSelect', 'yColSelect', 'aggSelect', 'primaryTypeSelect', 'secondaryTypeSelect', 'excludeTotals']
       .forEach(id => $(id).addEventListener('change', renderDashboard));
@@ -2471,32 +2479,22 @@
     });
     $('summaryWeekMode').addEventListener('change', () => {
       weeklySummaryWeekMode = $('summaryWeekMode').value;
-      weeklySummarySort = weeklySummaryWeekMode === 'separate'
-        ? { key: 'week', direction: 'asc' }
-        : { key: 'trips', direction: 'desc' };
-      weeklyPointsSort = weeklySummaryWeekMode === 'separate'
-        ? { key: 'week', direction: 'asc' }
-        : { key: 'score', direction: 'desc' };
+      weeklySummarySort = weeklySummaryWeekMode === 'separate' ? { key: 'week', direction: 'asc' } : { key: 'trips', direction: 'desc' };
+      weeklyPointsSort = weeklySummaryWeekMode === 'separate' ? { key: 'week', direction: 'asc' } : { key: 'score', direction: 'desc' };
       renderWeeklySummaryDashboard();
     });
     $('weeklySummaryTable').querySelector('thead').addEventListener('click', event => {
-      const button = event.target.closest('[data-sort-key]');
-      if (!button || !weeklySummaryData) return;
-      const key = button.dataset.sortKey;
-      weeklySummarySort = {
-        key,
-        direction: weeklySummarySort.key === key && weeklySummarySort.direction === 'desc' ? 'asc' : 'desc'
-      };
+      const btn = event.target.closest('[data-sort-key]');
+      if (!btn || !weeklySummaryData) return;
+      const key = btn.dataset.sortKey;
+      weeklySummarySort = { key, direction: weeklySummarySort.key === key && weeklySummarySort.direction === 'desc' ? 'asc' : 'desc' };
       renderWeeklySummaryTable(getSelectedSummaryWeek(), getSelectedSummaryProvider());
     });
     $('weeklyPointsTable').querySelector('thead').addEventListener('click', event => {
-      const button = event.target.closest('[data-points-sort-key]');
-      if (!button || !weeklySummaryData) return;
-      const key = button.dataset.pointsSortKey;
-      weeklyPointsSort = {
-        key,
-        direction: weeklyPointsSort.key === key && weeklyPointsSort.direction === 'desc' ? 'asc' : 'desc'
-      };
+      const btn = event.target.closest('[data-points-sort-key]');
+      if (!btn || !weeklySummaryData) return;
+      const key = btn.dataset.pointsSortKey;
+      weeklyPointsSort = { key, direction: weeklyPointsSort.key === key && weeklyPointsSort.direction === 'desc' ? 'asc' : 'desc' };
       renderWeeklyPointsTable(getSelectedSummaryWeek(), getSelectedSummaryProvider());
     });
   </script>
