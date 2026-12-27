@@ -654,12 +654,19 @@
       white-space: normal;
       vertical-align: bottom;
     }
+    .weekly-table th:first-child, .weekly-table td:first-child,
+    .top-ten-table th:nth-child(2), .top-ten-table td:nth-child(2) { text-align: left; }
+    .weekly-table th:not(:first-child), .top-ten-table th:nth-child(n+3) { text-align: right; }
+    .top-ten-table th:first-child, .top-ten-table td:first-child { text-align: center; }
     .weekly-table td, .top-ten-table td {
       padding: 11px 13px;
       border-bottom: 1px solid #e8edf3;
       font-variant-numeric: tabular-nums;
     }
-    .weekly-table td:not(:first-child), .top-ten-table td:not(:first-child) { text-align: right; }
+    .weekly-table td:not(:first-child), .top-ten-table td:nth-child(n+3) { text-align: right; }
+    .weekly-table td:last-child, .top-ten-table td:first-child { text-align: center; }
+    .weekly-table th:last-child, .top-ten-table th:first-child { text-align: center; }
+    .weekly-table, .top-ten-table { table-layout: auto; }
     .weekly-table tbody tr:nth-child(even), .top-ten-table tbody tr:nth-child(even) { background: #f8fafc; }
     .weekly-table tbody tr:hover, .top-ten-table tbody tr:hover { background: #edf5ff; }
     .weekly-table td:first-child, .top-ten-table td:nth-child(2) {
@@ -1634,7 +1641,6 @@
           ? 'Provider scorecard · all weeks'
           : `Provider scorecard · Week ${selectedWeek}`;
       }
-      $('summarySortSelect').parentElement.classList.toggle('hidden', selectedWeek !== null);
       renderWeeklySummaryCharts(selectedWeek, selectedProvider);
       renderWeeklySummaryTable(selectedWeek, selectedProvider);
       renderOverallTopTen(selectedProvider);
@@ -1764,21 +1770,20 @@
       const providers = weeklySummaryData.providers
         .filter(provider => selectedProvider === null || provider.name === selectedProvider)
         .map(provider => ({ name: provider.name, ...aggregateProviderSummary(provider, selectedWeek) }))
-        .filter(provider => provider.trips > 0)
         .sort((a, b) => {
           if (a.score === null && b.score !== null) return 1;
           if (b.score === null && a.score !== null) return -1;
           const scoreOrder = (a.score ?? 0) - (b.score ?? 0);
           return (sortLowFirst ? scoreOrder : -scoreOrder) || b.trips - a.trips;
         });
-      const visible = selectedProvider ? providers : providers.slice(0, 15);
+      const visible = providers;
       const tbody = $('weeklySummaryTable').querySelector('tbody');
 
       $('summaryTableInfo').textContent = selectedProvider
         ? `${providers.length} selected provider`
-        : `Showing ${visible.length} of ${providers.length} active providers`;
+        : `Showing all ${visible.length} providers`;
       if (!visible.length) {
-        tbody.innerHTML = '<tr><td class="weekly-empty" colspan="11">No active providers match this selection.</td></tr>';
+        tbody.innerHTML = '<tr><td class="weekly-empty" colspan="11">No providers match this selection.</td></tr>';
         return;
       }
 
