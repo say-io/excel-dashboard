@@ -640,9 +640,53 @@
     }
     .weekly-chart-container { position: relative; width: 100%; height: 300px; }
     .weekly-chart-caption { margin: -5px 0 10px; color: var(--muted); font-size: 0.76rem; }
-    .weekly-table-wrap { max-height: 520px; }
-    .weekly-table-wrap td:first-child { font-weight: 600; color: var(--text); }
-    .selected-provider td { background: #eff6ff; }
+    .weekly-table-wrap { max-height: 520px; border-radius: 11px; }
+    .weekly-table, .top-ten-table { min-width: 860px; font-size: 0.82rem; }
+    .weekly-table th, .top-ten-table th {
+      padding: 12px 13px;
+      color: #334155;
+      background: #eef4fb;
+      border-bottom: 2px solid #d7e3f1;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+      white-space: normal;
+      vertical-align: bottom;
+    }
+    .weekly-table td, .top-ten-table td {
+      padding: 11px 13px;
+      border-bottom: 1px solid #e8edf3;
+      font-variant-numeric: tabular-nums;
+    }
+    .weekly-table td:not(:first-child), .top-ten-table td:not(:first-child) { text-align: right; }
+    .weekly-table tbody tr:nth-child(even), .top-ten-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .weekly-table tbody tr:hover, .top-ten-table tbody tr:hover { background: #edf5ff; }
+    .weekly-table td:first-child, .top-ten-table td:nth-child(2) {
+      color: #172554;
+      font-weight: 700;
+      text-align: left;
+    }
+    .top-ten-table tbody tr:first-child { background: #fffbeb; }
+    .top-ten-table tbody tr:first-child:hover { background: #fef3c7; }
+    .top-ten-table tbody tr:nth-child(2) { background: #f1f5f9; }
+    .top-ten-table tbody tr:nth-child(3) { background: #fff7ed; }
+    .selected-provider { outline: 2px solid #2563eb; outline-offset: -2px; }
+    .selected-provider td { background: #dbeafe !important; }
+    .rank-badge {
+      display: inline-flex;
+      min-width: 30px;
+      height: 30px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      color: #1e3a8a;
+      background: #dbeafe;
+      font-weight: 800;
+    }
+    .rank-badge.gold { color: #92400e; background: #fde68a; }
+    .rank-badge.silver { color: #334155; background: #cbd5e1; }
+    .rank-badge.bronze { color: #9a3412; background: #fed7aa; }
     .score-pill {
       display: inline-flex;
       min-width: 54px;
@@ -902,7 +946,7 @@
           <div class="weekly-kpi-note" id="summaryPingShare"></div>
         </div>
         <div class="weekly-kpi">
-          <div class="weekly-kpi-label">Vehicle IDs corrected</div>
+          <div class="weekly-kpi-label">Valid vehicle IDs</div>
           <div class="weekly-kpi-value" id="summaryCorrections">—</div>
           <div class="weekly-kpi-note" id="summaryCorrectionRate"></div>
         </div>
@@ -925,8 +969,8 @@
           <div class="weekly-chart-container"><canvas id="weeklyComplianceChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
-          <div class="chart-head"><h3>Invalid IDs &amp; corrections</h3></div>
-          <p class="weekly-chart-caption">Invalid vehicle IDs split into corrected and still unresolved</p>
+          <div class="chart-head"><h3>Vehicle ID status</h3></div>
+          <p class="weekly-chart-caption">Valid IDs, invalid IDs, and invalid IDs that were corrected</p>
           <div class="weekly-chart-container"><canvas id="weeklyInvalidChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
@@ -952,7 +996,7 @@
           <span id="summaryTableInfo" style="font-size:0.82rem;color:var(--muted);"></span>
         </div>
         <div class="table-wrap weekly-table-wrap">
-          <table id="weeklySummaryTable">
+          <table id="weeklySummaryTable" class="weekly-table">
             <thead>
               <tr>
                 <th>Service provider</th>
@@ -982,7 +1026,7 @@
           <span id="overallTopTenInfo" style="font-size:0.82rem;color:var(--muted);"></span>
         </div>
         <div class="table-wrap">
-          <table id="overallTopTenTable">
+          <table id="overallTopTenTable" class="top-ten-table">
             <thead>
               <tr>
                 <th>Overall rank</th>
@@ -1029,6 +1073,28 @@
 
     const $ = id => document.getElementById(id);
     Chart.defaults.font.family = 'Cambria, Georgia, serif';
+    Chart.register({
+      id: 'selectedWeekHighlight',
+      beforeDatasetsDraw(chart, args, options) {
+        if (!Number.isInteger(options.index) || options.index < 0) return;
+        const xScale = chart.scales.x;
+        const { top, bottom, left, right } = chart.chartArea;
+        if (!xScale || options.index >= xScale.ticks.length) return;
+        const center = xScale.getPixelForValue(options.index);
+        const spacing = xScale.ticks.length > 1
+          ? Math.abs(xScale.getPixelForValue(1) - xScale.getPixelForValue(0))
+          : right - left;
+        const width = Math.min(spacing * 0.82, right - left);
+        const context = chart.ctx;
+        context.save();
+        context.fillStyle = 'rgba(37, 99, 235, 0.09)';
+        context.strokeStyle = 'rgba(37, 99, 235, 0.5)';
+        context.lineWidth = 1;
+        context.fillRect(center - width / 2, top, width, bottom - top);
+        context.strokeRect(center - width / 2, top, width, bottom - top);
+        context.restore();
+      }
+    });
 
     // Upload wiring
     const dropzone = $('dropzone');
@@ -1547,7 +1613,7 @@
       $('summaryPingShare').textContent =
         `${formatSummaryPercent(stats.pingRate)} met the 12-pings-per-hour requirement` +
         (stats.missedPingTrips ? ` · ${Math.round(stats.missedPingTrips).toLocaleString()} had fewer` : '');
-      $('summaryCorrections').textContent = Math.round(stats.correctedVehicles).toLocaleString();
+      $('summaryCorrections').textContent = Math.round(stats.validVehicles).toLocaleString();
       $('summaryCorrectionRate').textContent =
         `${Math.round(stats.invalidVehicles).toLocaleString()} invalid` +
         ` · ${Math.round(stats.correctedVehicles).toLocaleString()} corrected`;
@@ -1586,6 +1652,7 @@
         maintainAspectRatio: false,
         interaction: { intersect: false, mode: 'index' },
         plugins: {
+          selectedWeekHighlight: { index: highlight.findIndex(Boolean) },
           legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: '#475569' } },
           tooltip: {
             callbacks: {
@@ -1598,19 +1665,35 @@
           }
         },
         scales: {
-          x: { stacked: true, grid: { display: false }, ticks: { color: '#64748b' } },
+          x: {
+            stacked: true,
+            grid: { display: false },
+            ticks: {
+              color: context => highlight[context.index] ? '#1d4ed8' : '#64748b',
+              font: context => ({ weight: highlight[context.index] ? '700' : '400' })
+            }
+          },
           y: { stacked: true, beginAtZero: true, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }
         }
       });
-      const barColors = color => highlight.map(isSelected => isSelected ? color : `${color}99`);
+      const optionsForGroupedBars = () => {
+        const options = optionsForStackedBars();
+        options.scales.x.stacked = false;
+        options.scales.y.stacked = false;
+        options.plugins.tooltip.callbacks.footer = () => '';
+        return options;
+      };
+      const barColors = color => highlight.map(isSelected => isSelected ? color : `${color}44`);
+      const barBorders = color => highlight.map(isSelected => isSelected ? color : `${color}77`);
+      const barBorderWidths = () => highlight.map(isSelected => isSelected ? 2 : 0);
 
       weeklyTripsChartInstance = new Chart($('weeklyTripsChart'), {
         type: 'bar',
         data: {
           labels,
           datasets: [
-            { label: 'Trips with at least 1 ping', data: periodStats.map(week => week.locatedTrips), backgroundColor: barColors('#10b981'), borderRadius: 3 },
-            { label: 'Trips with 0 pings', data: periodStats.map(week => week.missingLocationTrips), backgroundColor: barColors('#cbd5e1'), borderRadius: 3 }
+            { label: 'Trips with at least 1 ping', data: periodStats.map(week => week.locatedTrips), backgroundColor: barColors('#10b981'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
+            { label: 'Trips with 0 pings', data: periodStats.map(week => week.missingLocationTrips), backgroundColor: barColors('#cbd5e1'), borderColor: barBorders('#64748b'), borderWidth: barBorderWidths(), borderRadius: 3 }
           ]
         },
         options: optionsForStackedBars()
@@ -1621,8 +1704,8 @@
         data: {
           labels,
           datasets: [
-            { label: 'Trips with 12+ pings per hour', data: periodStats.map(week => week.pingTrips), backgroundColor: barColors('#2563eb'), borderRadius: 3 },
-            { label: 'Trips with under 12 pings per hour', data: periodStats.map(week => week.missedPingTrips), backgroundColor: barColors('#fbbf24'), borderRadius: 3 }
+            { label: 'Trips with 12+ pings per hour', data: periodStats.map(week => week.pingTrips), backgroundColor: barColors('#2563eb'), borderColor: barBorders('#1d4ed8'), borderWidth: barBorderWidths(), borderRadius: 3 },
+            { label: 'Trips with under 12 pings per hour', data: periodStats.map(week => week.missedPingTrips), backgroundColor: barColors('#fbbf24'), borderColor: barBorders('#b45309'), borderWidth: barBorderWidths(), borderRadius: 3 }
           ]
         },
         options: optionsForStackedBars()
@@ -1633,11 +1716,12 @@
         data: {
           labels,
           datasets: [
-            { label: 'Corrected invalid IDs', data: periodStats.map(week => week.correctedVehicles), backgroundColor: barColors('#10b981'), borderRadius: 3 },
-            { label: 'Still unresolved', data: periodStats.map(week => week.unresolvedVehicles), backgroundColor: barColors('#f87171'), borderRadius: 3 }
+            { label: 'Valid IDs', data: periodStats.map(week => week.validVehicles), backgroundColor: barColors('#10b981'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
+            { label: 'Invalid IDs', data: periodStats.map(week => week.invalidVehicles), backgroundColor: barColors('#f87171'), borderColor: barBorders('#b91c1c'), borderWidth: barBorderWidths(), borderRadius: 3 },
+            { label: 'Corrected IDs', data: periodStats.map(week => week.correctedVehicles), backgroundColor: barColors('#2563eb'), borderColor: barBorders('#1d4ed8'), borderWidth: barBorderWidths(), borderRadius: 3 }
           ]
         },
-        options: optionsForStackedBars()
+        options: optionsForGroupedBars()
       });
 
       weeklyScoreChartInstance = new Chart($('weeklyScoreChart'), {
@@ -1663,6 +1747,7 @@
           maintainAspectRatio: false,
           interaction: { intersect: false, mode: 'index' },
           plugins: {
+            selectedWeekHighlight: { index: highlight.findIndex(Boolean) },
             legend: { display: false },
             tooltip: { callbacks: { label: context => `${context.dataset.label}: ${context.parsed.y?.toFixed(2) ?? '—'} / 5.00` } }
           },
@@ -1715,7 +1800,7 @@
           <td>${Math.round(provider.invalidVehicles).toLocaleString()}</td>
           <td>${Math.round(provider.correctedVehicles).toLocaleString()}</td>
           <td><span class="score-pill ${scoreClass}">${score}</span></td>
-          <td>${rank}</td>
+          <td><span class="rank-badge">${rank}</span></td>
         </tr>`;
       }).join('');
     }
@@ -1731,12 +1816,16 @@
       tbody.innerHTML = rows.map(provider => {
         const highlighted = selectedProvider && provider.name === selectedProvider ? ' class="selected-provider"' : '';
         const score = provider.avgScore === null ? '—' : provider.avgScore.toFixed(2);
+        const rank = Math.round(provider.rank);
+        const rankClass = rank === 1 ? ' gold' : rank === 2 ? ' silver' : rank === 3 ? ' bronze' : '';
+        const scoreClass = provider.avgScore === null ? '' :
+          (provider.avgScore >= 4 ? 'strong' : (provider.avgScore >= 2.5 ? 'steady' : 'attention'));
         return `<tr${highlighted}>
-          <td>${Math.round(provider.rank)}</td>
+          <td><span class="rank-badge${rankClass}">${rank}</span></td>
           <td>${escapeHtml(provider.name)}</td>
           <td>${provider.weeksInTopTen === null ? '—' : Math.round(provider.weeksInTopTen)}</td>
           <td>${provider.avgRank === null ? '—' : provider.avgRank.toFixed(1)}</td>
-          <td>${score}</td>
+          <td><span class="score-pill ${scoreClass}">${score}</span></td>
           <td>${provider.bestRank === null ? '—' : Math.round(provider.bestRank)}</td>
         </tr>`;
       }).join('');
