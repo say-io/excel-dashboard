@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Excel Dashboard</title>
+  <title>SheetScope — Excel Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
@@ -79,6 +82,7 @@
       cursor: pointer;
     }
     .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-outline {
       background: #fff;
       color: var(--text);
@@ -277,44 +281,303 @@
     }
     tr:hover td { background: #f9fafb; }
     .hidden { display: none !important; }
+
+    :root {
+      --bg: #f1f5f9;
+      --card: #fff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --radius: 12px;
+    }
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 0; color: var(--muted); font-size: 0.78rem; }
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      color: #047857;
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .privacy-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+    .container { max-width: 1360px; padding: 24px; }
+    .card, .kpi {
+      border-color: var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card { padding: 20px; margin-bottom: 18px; }
+    .dropzone {
+      padding: 34px 24px;
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .dropzone h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+    .dropzone-description { margin: 0 0 16px; color: var(--muted); font-size: 0.86rem; }
+    .upload-hints {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .upload-hints span { display: inline-flex; align-items: center; gap: 5px; }
+    .btn {
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-outline {
+      padding: 6px 12px;
+      color: var(--text-secondary);
+      background: #fff;
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      font-size: 0.8rem;
+    }
+    .btn-outline:hover { color: var(--text); background: var(--surface-subtle); }
+    .progress-wrap {
+      max-width: 560px;
+      margin: 20px auto 0;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .progress-meta {
+      align-items: center;
+      margin-bottom: 9px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .progress-right { gap: 12px; color: var(--muted); }
+    .progress-track { height: 8px; background: #e2e8f0; }
+    .progress-fill {
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+    .progress-fill.indeterminate {
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      animation: slidePulse 1.25s ease-in-out infinite;
+    }
+    .progress-fill.done { background: var(--success); }
+    .progress-fill.error { background: var(--danger); }
+    .progress-detail {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    .upload-badge {
+      padding: 10px 14px;
+      color: #065f46;
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .controls-grid { gap: 14px; }
+    .field label {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+    .field select, .field input[type="text"], .field input[type="number"] {
+      padding: 8px 10px;
+      border-color: var(--border-strong);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.87rem;
+    }
+    .field select:focus, .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .section-title {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .sliders-grid {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .slider-box {
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      border-radius: 9px;
+    }
+    .kpi {
+      border-left: 3px solid var(--primary);
+      padding: 15px 16px;
+    }
+    .kpi-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; }
+    .kpi-value { margin-top: 4px; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .charts-grid { gap: 18px; margin-bottom: 18px; }
+    .chart-head h3 { color: var(--text); font-size: 0.98rem; font-weight: 600; }
+    th { z-index: 1; color: var(--text-secondary); background: var(--surface-subtle); }
+    tbody tr:hover td { background: var(--surface-subtle); }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.35);
+      outline-offset: 2px;
+    }
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 12px 16px; }
+      .container { padding: 16px; }
+      .privacy-pill { font-size: 0.72rem; }
+      .progress-meta { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Excel Dashboard</h1>
-        <p>Runs locally in your browser — your Excel files never leave your computer.</p>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <path d="M8 15v-3M12 15V9M16 15v-5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>SheetScope</h1>
+          <p>Interactive workbook visualizer &amp; table explorer</p>
+        </div>
       </div>
-    </header>
-
+      <div class="privacy-pill"><span class="privacy-dot"></span>Local only · your data stays in your browser</div>
+    </div>
+  </nav>
+  <div class="container">
     <!-- Upload Card -->
     <section class="card">
       <div id="dropzone" class="dropzone">
         <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
-        <p style="margin:0 0 8px;font-weight:600;">Drag & drop your Excel or CSV file here</p>
-        <p style="margin:0 0 12px;font-size:0.85rem;color:var(--muted);">Supports .xlsx, .xls, and .csv with multiple sheets or stacked tables</p>
+        <div class="upload-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <h2>Drag &amp; drop your Excel or CSV file</h2>
+        <p class="dropzone-description">Instant charts, KPIs, and interactive filters — with no server uploads.</p>
         <button type="button" class="btn" id="browseBtn">Choose File</button>
+        <div class="upload-hints">
+          <span>✓ .xlsx, .xls &amp; .csv</span>
+          <span>✓ Multi-sheet &amp; stacked tables</span>
+          <span>✓ Files stay on your device</span>
+        </div>
 
         <!-- Progress bar -->
         <div id="progressWrap" class="progress-wrap">
           <div class="progress-meta">
-            <span id="progressText">Preparing...</span>
+            <span id="progressText" role="status" aria-live="polite" aria-atomic="true">Preparing...</span>
             <div class="progress-right">
               <span id="progressElapsed">0.0s</span>
               <span id="progressPct">0%</span>
             </div>
           </div>
-          <div class="progress-track">
+          <div id="progressTrack" class="progress-track" role="progressbar" aria-label="File processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div id="progressFill" class="progress-fill"></div>
           </div>
+          <div id="progressDetail" class="progress-detail">Your workbook is processed locally in this browser.</div>
         </div>
       </div>
 
       <!-- Uploaded confirmation badge -->
       <div id="uploadBadge" class="upload-badge">
         <span id="uploadSummary">Uploaded</span>
-        <button type="button" class="btn btn-outline" id="resetBtn" style="padding:4px 10px;font-size:0.8rem;">Upload Another</button>
+        <button type="button" class="btn btn-outline" id="resetBtn">Upload Another</button>
       </div>
     </section>
 
@@ -322,6 +585,7 @@
     <div id="workspace" class="hidden">
       <!-- 1. Sheet / Table / Chart Controls -->
       <section class="card">
+        <div class="section-title">Data &amp; Chart Controls</div>
         <div class="controls-grid">
           <div class="field">
             <label for="sheetSelect">1. Sheet</label>
@@ -458,6 +722,8 @@
     let timerInterval = null;
     let loadStartTime = 0;
     let tableRenderToken = 0;
+    let isUploading = false;
+    const XLSX_WORKER_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 
     const $ = id => document.getElementById(id);
 
@@ -493,7 +759,7 @@
       timerInterval = setInterval(() => {
         const sec = ((performance.now() - loadStartTime) / 1000).toFixed(1);
         $('progressElapsed').textContent = sec + 's';
-      }, 100);
+      }, 250);
     }
 
     function stopTimer() {
@@ -509,14 +775,20 @@
 
     function setProgress(pct, text, { indeterminate = false, done = false, error = false } = {}) {
       const fill = $('progressFill');
+      const track = $('progressTrack');
       $('progressWrap').style.display = 'block';
       fill.classList.toggle('indeterminate', indeterminate);
       fill.classList.toggle('done', done);
       fill.classList.toggle('error', error);
       if (!indeterminate) {
-        fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
-        $('progressPct').textContent = Math.round(pct) + '%';
+        const value = Math.max(0, Math.min(100, pct));
+        fill.style.width = value + '%';
+        track.setAttribute('aria-valuenow', String(Math.round(value)));
+        track.setAttribute('aria-valuetext', `${Math.round(value)}% — ${text}`);
+        $('progressPct').textContent = Math.round(value) + '%';
       } else {
+        track.removeAttribute('aria-valuenow');
+        track.setAttribute('aria-valuetext', text);
         $('progressPct').textContent = 'Working...';
       }
       $('progressText').textContent = text;
@@ -532,9 +804,99 @@
       return (bytes / 1048576).toFixed(2) + ' MB';
     }
 
+    function parseWorkbookInWorker(buffer, onProgress) {
+      const workerSource = `
+        importScripts(${JSON.stringify(XLSX_WORKER_URL)});
+        self.onmessage = event => {
+          try {
+            const workbook = XLSX.read(new Uint8Array(event.data), { type: 'array' });
+            self.postMessage({ type: 'extracting', sheetCount: workbook.SheetNames.length });
+            const sheets = [];
+            workbook.SheetNames.forEach((name, index) => {
+              sheets.push({
+                name,
+                rows: XLSX.utils.sheet_to_json(workbook.Sheets[name], {
+                  header: 1,
+                  defval: '',
+                  blankrows: true
+                })
+              });
+              self.postMessage({
+                type: 'progress',
+                sheetName: name,
+                sheetIndex: index + 1,
+                sheetCount: workbook.SheetNames.length
+              });
+            });
+            self.postMessage({ type: 'done', sheetNames: workbook.SheetNames, sheets });
+          } catch (error) {
+            self.postMessage({ type: 'error', message: error.message || String(error) });
+          }
+        };
+      `;
+      const workerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+
+      return new Promise((resolve, reject) => {
+        let worker;
+        try {
+          worker = new Worker(workerUrl);
+        } catch (error) {
+          URL.revokeObjectURL(workerUrl);
+          reject(error);
+          return;
+        }
+
+        const finish = callback => value => {
+          worker.terminate();
+          URL.revokeObjectURL(workerUrl);
+          callback(value);
+        };
+        const resolveWorker = finish(resolve);
+        const rejectWorker = finish(reject);
+
+        worker.onmessage = event => {
+          const message = event.data;
+          if (message.type === 'extracting') {
+            onProgress({
+              indeterminate: true,
+              text: `Workbook opened. Preparing ${message.sheetCount} sheet(s)...`
+            });
+          } else if (message.type === 'progress') {
+            const pct = 55 + (message.sheetIndex / message.sheetCount) * 25;
+            onProgress({
+              pct,
+              text: `Preparing sheet ${message.sheetIndex} of ${message.sheetCount}: ${message.sheetName}`
+            });
+          } else if (message.type === 'done') {
+            resolveWorker(message);
+          } else if (message.type === 'error') {
+            rejectWorker(new Error(message.message));
+          }
+        };
+        worker.onerror = event => {
+          rejectWorker(new Error(event.message || 'Workbook parsing failed in the background worker.'));
+        };
+        worker.onmessageerror = () => {
+          rejectWorker(new Error('The parsed workbook could not be returned to the page.'));
+        };
+        try {
+          worker.postMessage(buffer, [buffer]);
+        } catch (error) {
+          rejectWorker(error);
+        }
+      });
+    }
+
     async function handleFile(file) {
+      if (isUploading) return;
+      isUploading = true;
+      fileInput.value = '';
+      fileInput.disabled = true;
+      $('browseBtn').disabled = true;
+      $('resetBtn').disabled = true;
       $('uploadBadge').style.display = 'none';
       startTimer();
+      $('progressDetail').textContent = `${file.name} · ${formatBytes(file.size)} · processed locally`;
       setProgress(5, `Reading ${file.name}...`);
 
       try {
@@ -542,22 +904,31 @@
           const reader = new FileReader();
           reader.onprogress = e => {
             if (e.lengthComputable) {
-              const pct = Math.min(45, 5 + (e.loaded / e.total) * 40);
+              const pct = 5 + (e.loaded / e.total) * 30;
               setProgress(pct, `Reading ${file.name}...`);
             }
           };
           reader.onload = () => resolve(reader.result);
           reader.onerror = () => reject(reader.error || new Error('Failed to read file.'));
+          reader.onabort = () => reject(new Error('File reading was cancelled.'));
           reader.readAsArrayBuffer(file);
         });
 
-        setProgress(50, 'Parsing large workbook (UI may pulse)...', { indeterminate: true });
+        setProgress(40, `Parsing ${file.name} in the background...`, { indeterminate: true });
+        $('progressDetail').textContent = 'Large workbooks can take a while to parse. You can keep using this tab.';
         await nextFrame();
 
-        const data = new Uint8Array(buffer);
-        workbook = XLSX.read(data, { type: 'array' });
+        const parsed = await parseWorkbookInWorker(buffer, progress => {
+          if (progress.indeterminate) setProgress(55, progress.text, { indeterminate: true });
+          else setProgress(progress.pct, progress.text);
+        });
+        workbook = {
+          SheetNames: parsed.sheetNames,
+          Sheets: Object.fromEntries(parsed.sheets.map(sheet => [sheet.name, sheet.rows]))
+        };
 
-        setProgress(82, 'Detecting sheets & tables...');
+        setProgress(84, 'Detecting tables...');
+        $('progressDetail').textContent = `${workbook.SheetNames.length} sheet(s) ready · finding tables in the first sheet`;
         await nextFrame();
 
         const sheetSelect = $('sheetSelect');
@@ -565,27 +936,33 @@
           .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
           .join('');
 
+        setProgress(90, 'Building your dashboard...');
+        await nextFrame();
         loadSheet(workbook.SheetNames[0]);
 
-        setProgress(95, 'Rendering dashboard...');
-        await nextFrame();
-
         stopTimer();
-        setProgress(100, 'Upload complete!', { done: true });
+        setProgress(100, 'Workbook ready', { done: true });
 
         $('uploadSummary').textContent =
           `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${workbook.SheetNames.length} sheet(s) • ${detectedTables.length} table(s) detected on current sheet`;
+        $('progressDetail').textContent = 'Your workbook was processed locally and was not uploaded.';
         $('uploadBadge').style.display = 'flex';
         $('workspace').classList.remove('hidden');
       } catch (err) {
         stopTimer();
-        setProgress(100, 'Error reading file: ' + err.message, { error: true });
+        const message = err instanceof Error ? err.message : String(err);
+        setProgress(100, 'Unable to load file: ' + message, { error: true });
+        $('progressDetail').textContent = 'Check the file and try again. Your data stays on this device.';
+      } finally {
+        isUploading = false;
+        fileInput.disabled = false;
+        $('browseBtn').disabled = false;
+        $('resetBtn').disabled = false;
       }
     }
 
     // Detect stacked tables separated by blank rows inside a sheet
-    function detectTablesInSheet(ws) {
-      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
+    function detectTablesInSheet(aoa) {
       const blocks = [];
       let current = [];
 
@@ -638,8 +1015,7 @@
     }
 
     function loadSheet(sheetName) {
-      const ws = workbook.Sheets[sheetName];
-      detectedTables = detectTablesInSheet(ws);
+      detectedTables = detectTablesInSheet(workbook.Sheets[sheetName]);
 
       const tableSelect = $('tableSelect');
       tableSelect.innerHTML = detectedTables
