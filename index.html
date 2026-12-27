@@ -974,7 +974,7 @@
       <section class="weekly-charts-grid">
         <div class="card" style="margin-bottom:0;">
           <div class="chart-head"><h3>Trips with at least 1 ping</h3></div>
-          <p class="weekly-chart-caption">Trips with one or more pings vs trips with zero pings</p>
+          <p class="weekly-chart-caption">Trips with at least 1 ping vs trips with zero pings</p>
           <div class="weekly-chart-container"><canvas id="weeklyTripsChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
@@ -998,7 +998,14 @@
         <div class="chart-head">
           <div>
             <h3 id="summaryScorecardTitle">Weekly provider scorecard</h3>
-            <p class="weekly-chart-caption" style="margin:4px 0 0;">Provider-level trip, compliance, correction, and weighted-ranking details.</p>
+          </div>
+          <div id="summaryWeekModeWrap" class="field hidden">
+            <label for="summaryWeekMode">Week</label>
+            <select id="summaryWeekMode">
+              <option value="separate">Separate All</option>
+              <option value="combine">Combine All</option>
+              <option value="score-asc">Arrange by Low to High</option>
+            </select>
           </div>
           <span id="summaryTableInfo" style="font-size:0.82rem;color:var(--muted);"></span>
         </div>
@@ -1006,6 +1013,7 @@
           <table id="weeklySummaryTable" class="weekly-table">
             <thead>
               <tr>
+                <th id="summaryWeekHeader" class="hidden"><button type="button" class="table-sort-button" data-sort-key="week">Week<span class="table-sort-indicator"></span></button></th>
                 <th><button type="button" class="table-sort-button" data-sort-key="name">Service provider<span class="table-sort-indicator"></span></button></th>
                 <th><button type="button" class="table-sort-button" data-sort-key="trips">Trips<span class="table-sort-indicator"></span></button></th>
                 <th><button type="button" class="table-sort-button" data-sort-key="locationTrips">Trips with at least 1 ping<span class="table-sort-indicator"></span></button></th>
@@ -1073,6 +1081,7 @@
     let isUploading = false;
     let weeklySummaryData = null;
     let weeklySummarySort = { key: 'score', direction: 'desc' };
+    let weeklySummaryWeekMode = 'separate';
     let weeklyTripsChartInstance = null;
     let weeklyComplianceChartInstance = null;
     let weeklyInvalidChartInstance = null;
@@ -1693,6 +1702,12 @@
         options.scales.x.stacked = false;
         options.scales.y.stacked = false;
         options.plugins.tooltip.callbacks.footer = () => '';
+        options.plugins.legend.onClick = (event, legendItem, legend) => {
+          const chart = legend.chart;
+          const datasetIndex = legendItem.datasetIndex;
+          chart.setDatasetVisibility(datasetIndex, !chart.isDatasetVisible(datasetIndex));
+          chart.update();
+        };
         return options;
       };
       const barColors = color => highlight.map(isSelected => isSelected ? color : `${color}44`);
@@ -1745,7 +1760,9 @@
             data: periodStats.map(week => week.avgScore),
             borderColor: focusedColor,
             backgroundColor: 'rgba(37, 99, 235, 0.12)',
-            pointBackgroundColor: highlight.map(isSelected => isSelected ? '#0f172a' : focusedColor),
+            pointBackgroundColor: highlight.map(isSelected => isSelected ? '#f59e0b' : focusedColor),
+            pointBorderColor: highlight.map(isSelected => isSelected ? '#92400e' : '#ffffff'),
+            pointBorderWidth: highlight.map(isSelected => isSelected ? 3 : 1),
             pointRadius: highlight.map(isSelected => isSelected ? 5 : 3),
             pointHoverRadius: 6,
             borderWidth: 2,
@@ -1759,7 +1776,6 @@
           maintainAspectRatio: false,
           interaction: { intersect: false, mode: 'index' },
           plugins: {
-            selectedWeekHighlight: { index: highlight.findIndex(Boolean) },
             legend: { display: false },
             tooltip: { callbacks: { label: context => `${context.dataset.label}: ${context.parsed.y?.toFixed(2) ?? '—'} / 5.00` } }
           },
@@ -1772,33 +1788,46 @@
     }
 
     function renderWeeklySummaryTable(selectedWeek, selectedProvider) {
-      const providers = weeklySummaryData.providers
-        .filter(provider => selectedProvider === null || provider.name === selectedProvider)
-        .map(provider => {
-          const summary = aggregateProviderSummary(provider, selectedWeek);
-          return {
+      const showWeekColumn = selectedWeek === null && selectedProvider !== null;
+      const separateWeeks = showWeekColumn && weeklySummaryWeekMode !== 'combine';
+      const providerSource = weeklySummaryData.providers
+        .filter(provider => selectedProvider === null || provider.name === selectedProvider);
+      const rows = separateWeeks
+        ? providerSource.flatMap(provider => provider.weeks.map(week => ({
             name: provider.name,
-            ...summary,
-            missingLocationTrips: Math.max(0, summary.trips - summary.locationTrips),
-            missedPings: Math.max(0, summary.trips - summary.pingTrips)
-          };
-        })
-        .sort((a, b) => {
-          const left = a[weeklySummarySort.key];
-          const right = b[weeklySummarySort.key];
-          if (left === null || left === undefined) return right === null || right === undefined ? a.name.localeCompare(b.name) : 1;
-          if (right === null || right === undefined) return -1;
-          const comparison = weeklySummarySort.key === 'name'
-            ? String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' })
-            : left - right;
-          if (comparison === 0) return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
-          return weeklySummarySort.direction === 'desc' ? -comparison : comparison;
-        });
-      const visible = providers;
+            week: week.week,
+            ...aggregateProviderSummary(provider, week.week)
+          })))
+        : providerSource.map(provider => ({
+            name: provider.name,
+            week: selectedWeek,
+            ...aggregateProviderSummary(provider, selectedWeek)
+          }));
+      const visible = rows.map(row => ({
+        ...row,
+        missingLocationTrips: Math.max(0, row.trips - row.locationTrips),
+        missedPings: Math.max(0, row.trips - row.pingTrips)
+      })).sort((a, b) => {
+        const left = a[weeklySummarySort.key];
+        const right = b[weeklySummarySort.key];
+        if (left === null || left === undefined) return right === null || right === undefined ? a.name.localeCompare(b.name) : 1;
+        if (right === null || right === undefined) return -1;
+        const comparison = weeklySummarySort.key === 'name'
+          ? String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' })
+          : left - right;
+        if (comparison === 0) {
+          return a.week !== null && b.week !== null
+            ? a.week - b.week
+            : a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+        }
+        return weeklySummarySort.direction === 'desc' ? -comparison : comparison;
+      });
       const tbody = $('weeklySummaryTable').querySelector('tbody');
+      $('summaryWeekModeWrap').classList.toggle('hidden', !showWeekColumn);
+      $('summaryWeekHeader').classList.toggle('hidden', !showWeekColumn);
 
       $('summaryTableInfo').textContent = selectedProvider
-        ? `${providers.length} selected provider`
+        ? (separateWeeks ? `${visible.length} weekly records` : `${visible.length} selected provider`)
         : `Showing all ${visible.length} providers`;
       $('weeklySummaryTable').querySelectorAll('thead th').forEach(th => {
         const button = th.querySelector('[data-sort-key]');
@@ -1814,7 +1843,7 @@
         button.setAttribute('aria-label', `${button.textContent.replace(/[▼▲↕]/g, '').trim()}, sort ${active && weeklySummarySort.direction === 'desc' ? 'ascending' : 'descending'}`);
       });
       if (!visible.length) {
-        tbody.innerHTML = '<tr><td class="weekly-empty" colspan="11">No providers match this selection.</td></tr>';
+        tbody.innerHTML = `<tr><td class="weekly-empty" colspan="${showWeekColumn ? 12 : 11}">No providers match this selection.</td></tr>`;
         return;
       }
 
@@ -1823,7 +1852,7 @@
           (provider.score >= 4 ? 'strong' : (provider.score >= 2.5 ? 'steady' : 'attention'));
         const score = provider.score === null ? '—' : provider.score.toFixed(2);
         const rank = provider.rank === null ? '—' : (selectedWeek === null ? provider.rank.toFixed(1) : Math.round(provider.rank));
-        return `<tr>
+        return `<tr>${showWeekColumn ? `<td>${provider.week === null ? 'All weeks' : `Week ${provider.week}`}</td>` : ''}
           <td>${escapeHtml(provider.name)}</td>
           <td>${Math.round(provider.trips).toLocaleString()}</td>
           <td>${Math.round(provider.locationTrips).toLocaleString()}</td>
@@ -1934,6 +1963,8 @@
               .join('');
           $('summaryWeekSelect').value = 'all';
           $('summaryProviderSearch').value = '';
+          weeklySummaryWeekMode = 'separate';
+          $('summaryWeekMode').value = weeklySummaryWeekMode;
           weeklySummarySort = { key: 'score', direction: 'desc' };
           $('weeklySummaryDashboard').classList.remove('hidden');
           renderWeeklySummaryDashboard();
@@ -2329,7 +2360,22 @@
     $('searchInput').addEventListener('input', renderDashboard);
     $('topNSlider').addEventListener('input', renderDashboard);
     $('summaryWeekSelect').addEventListener('change', renderWeeklySummaryDashboard);
-    $('summaryProviderSearch').addEventListener('input', renderWeeklySummaryDashboard);
+    $('summaryProviderSearch').addEventListener('input', () => {
+      if (getSelectedSummaryWeek() === null && getSelectedSummaryProvider()) {
+        weeklySummaryWeekMode = 'separate';
+        weeklySummarySort = { key: 'week', direction: 'asc' };
+      }
+      renderWeeklySummaryDashboard();
+    });
+    $('summaryWeekMode').addEventListener('change', () => {
+      weeklySummaryWeekMode = $('summaryWeekMode').value;
+      weeklySummarySort = weeklySummaryWeekMode === 'score-asc'
+        ? { key: 'score', direction: 'asc' }
+        : weeklySummaryWeekMode === 'separate'
+          ? { key: 'week', direction: 'asc' }
+          : { key: 'score', direction: 'desc' };
+      renderWeeklySummaryTable(getSelectedSummaryWeek(), getSelectedSummaryProvider());
+    });
     $('weeklySummaryTable').querySelector('thead').addEventListener('click', event => {
       const button = event.target.closest('[data-sort-key]');
       if (!button || !weeklySummaryData) return;
