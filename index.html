@@ -17,6 +17,7 @@
       --primary-hover: #1d4ed8;
       --success: #16a34a;
       --success-bg: #dcfce7;
+      --danger: #dc2626;
       --radius: 10px;
     }
     * { box-sizing: border-box; }
@@ -97,8 +98,16 @@
       font-size: 0.85rem;
       margin-bottom: 6px;
       color: var(--muted);
+      gap: 10px;
+    }
+    .progress-right {
+      display: flex;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .progress-track {
+      position: relative;
       width: 100%;
       height: 10px;
       background: #e5e7eb;
@@ -110,9 +119,19 @@
       height: 100%;
       background: var(--primary);
       border-radius: 999px;
-      transition: width 0.25s ease, background 0.2s ease;
+      transition: width 0.2s ease, background 0.2s ease;
     }
     .progress-fill.done { background: var(--success); }
+    .progress-fill.error { background: var(--danger); }
+    .progress-fill.indeterminate {
+      width: 45% !important;
+      animation: slidePulse 1.1s ease-in-out infinite;
+    }
+    @keyframes slidePulse {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(130%); }
+      100% { transform: translateX(-100%); }
+    }
     .upload-badge {
       display: none;
       margin-top: 12px;
@@ -281,7 +300,10 @@
         <div id="progressWrap" class="progress-wrap">
           <div class="progress-meta">
             <span id="progressText">Preparing...</span>
-            <span id="progressPct">0%</span>
+            <div class="progress-right">
+              <span id="progressElapsed">0.0s</span>
+              <span id="progressPct">0%</span>
+            </div>
           </div>
           <div class="progress-track">
             <div id="progressFill" class="progress-fill"></div>
@@ -433,14 +455,21 @@
     let primaryChartInstance = null;
     let secondaryChartInstance = null;
 
+    let timerInterval = null;
+    let loadStartTime = 0;
+    let tableRenderToken = 0;
+
     const $ = id => document.getElementById(id);
 
     // Upload wiring
     const dropzone = $('dropzone');
     const fileInput = $('fileInput');
     $('browseBtn').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
-    dropzone.addEventListener('click', () => fileInput.click());
-    $('resetBtn').addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('click', e => {
+      if (e.target.closest('#progressWrap') || e.target.closest('#uploadBadge')) return;
+      fileInput.click();
+    });
+    $('resetBtn').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
 
     ['dragenter', 'dragover'].forEach(ev =>
       dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); })
@@ -457,12 +486,44 @@
       if (file) handleFile(file);
     });
 
-    function setProgress(pct, text, done = false) {
+    function startTimer() {
+      stopTimer();
+      loadStartTime = performance.now();
+      $('progressElapsed').textContent = '0.0s';
+      timerInterval = setInterval(() => {
+        const sec = ((performance.now() - loadStartTime) / 1000).toFixed(1);
+        $('progressElapsed').textContent = sec + 's';
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (loadStartTime) {
+        const sec = ((performance.now() - loadStartTime) / 1000).toFixed(1);
+        $('progressElapsed').textContent = sec + 's';
+      }
+    }
+
+    function setProgress(pct, text, { indeterminate = false, done = false, error = false } = {}) {
+      const fill = $('progressFill');
       $('progressWrap').style.display = 'block';
-      $('progressFill').style.width = pct + '%';
-      $('progressFill').classList.toggle('done', done);
+      fill.classList.toggle('indeterminate', indeterminate);
+      fill.classList.toggle('done', done);
+      fill.classList.toggle('error', error);
+      if (!indeterminate) {
+        fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        $('progressPct').textContent = Math.round(pct) + '%';
+      } else {
+        $('progressPct').textContent = 'Working...';
+      }
       $('progressText').textContent = text;
-      $('progressPct').textContent = Math.round(pct) + '%';
+    }
+
+    function nextFrame() {
+      return new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
     }
 
     function formatBytes(bytes) {
@@ -471,45 +532,55 @@
       return (bytes / 1048576).toFixed(2) + ' MB';
     }
 
-    function handleFile(file) {
+    async function handleFile(file) {
       $('uploadBadge').style.display = 'none';
+      startTimer();
       setProgress(5, `Reading ${file.name}...`);
 
-      const reader = new FileReader();
-      reader.onprogress = e => {
-        if (e.lengthComputable) {
-          const pct = Math.min(60, 5 + (e.loaded / e.total) * 55);
-          setProgress(pct, `Uploading ${file.name}...`);
-        }
-      };
-      reader.onload = e => {
-        setProgress(70, 'Parsing workbook...');
-        setTimeout(() => {
-          try {
-            const data = new Uint8Array(e.target.result);
-            workbook = XLSX.read(data, { type: 'array' });
-            setProgress(88, 'Detecting sheets & tables...');
+      try {
+        const buffer = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onprogress = e => {
+            if (e.lengthComputable) {
+              const pct = Math.min(45, 5 + (e.loaded / e.total) * 40);
+              setProgress(pct, `Reading ${file.name}...`);
+            }
+          };
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error || new Error('Failed to read file.'));
+          reader.readAsArrayBuffer(file);
+        });
 
-            const sheetSelect = $('sheetSelect');
-            sheetSelect.innerHTML = workbook.SheetNames
-              .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
-              .join('');
+        setProgress(50, 'Parsing large workbook (UI may pulse)...', { indeterminate: true });
+        await nextFrame();
 
-            loadSheet(workbook.SheetNames[0]);
-            setProgress(100, 'Upload complete!', true);
+        const data = new Uint8Array(buffer);
+        workbook = XLSX.read(data, { type: 'array' });
 
-            $('uploadSummary').textContent =
-              `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${workbook.SheetNames.length} sheet(s) • ${detectedTables.length} table(s) detected on current sheet`;
-            $('uploadBadge').style.display = 'flex';
-            $('workspace').classList.remove('hidden');
-          } catch (err) {
-            setProgress(100, 'Error reading file: ' + err.message);
-            $('progressFill').style.background = '#dc2626';
-          }
-        }, 40);
-      };
-      reader.onerror = () => setProgress(0, 'Failed to read file.');
-      reader.readAsArrayBuffer(file);
+        setProgress(82, 'Detecting sheets & tables...');
+        await nextFrame();
+
+        const sheetSelect = $('sheetSelect');
+        sheetSelect.innerHTML = workbook.SheetNames
+          .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
+          .join('');
+
+        loadSheet(workbook.SheetNames[0]);
+
+        setProgress(95, 'Rendering dashboard...');
+        await nextFrame();
+
+        stopTimer();
+        setProgress(100, 'Upload complete!', { done: true });
+
+        $('uploadSummary').textContent =
+          `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${workbook.SheetNames.length} sheet(s) • ${detectedTables.length} table(s) detected on current sheet`;
+        $('uploadBadge').style.display = 'flex';
+        $('workspace').classList.remove('hidden');
+      } catch (err) {
+        stopTimer();
+        setProgress(100, 'Error reading file: ' + err.message, { error: true });
+      }
     }
 
     // Detect stacked tables separated by blank rows inside a sheet
@@ -534,18 +605,15 @@
         blocks.push({ startRow: aoa.length - current.length + 1, rows: current });
       }
 
-      // Convert blocks into named tables
       const tables = [];
       for (let i = 0; i < blocks.length; i++) {
         const b = blocks[i];
         const nonEmptyInFirst = b.rows[0].filter(c => String(c ?? '').trim() !== '');
 
-        // If a single-row title sits right above a data block, attach it as the name
         let tableName = `Table ${tables.length + 1} (Row ${b.startRow})`;
         let dataRows = b.rows;
 
         if (b.rows.length === 1 && nonEmptyInFirst.length <= 2 && blocks[i + 1]) {
-          // Standalone title row above next block
           const next = blocks[i + 1];
           tables.push({
             name: String(nonEmptyInFirst.join(' ')).trim(),
@@ -554,12 +622,10 @@
           i++;
           continue;
         } else if (b.rows.length > 1 && nonEmptyInFirst.length === 1) {
-          // First row inside the block is a title banner
           tableName = String(nonEmptyInFirst[0]).trim();
           dataRows = b.rows.slice(1);
         }
 
-        // Keep only non-trivial blocks
         if (dataRows.length >= 2) {
           tables.push({ name: tableName, rows: dataRows });
         }
@@ -643,7 +709,6 @@
       host.innerHTML = '';
       rangeFilters = {};
 
-      // Up to 2 numeric sliders so the UI stays clean and simple
       numericCols.slice(0, 2).forEach(col => {
         const nums = currentRows.map(r => parseNum(r[col])).filter(n => !isNaN(n));
         if (!nums.length) return;
@@ -738,6 +803,40 @@
       return { labels: entries.map(e => e.key), values: entries.map(e => Number(e.out.toFixed(2))) };
     }
 
+    function renderTableChunked(rows) {
+      const token = ++tableRenderToken;
+      const thead = $('dataTable').querySelector('thead');
+      const tbody = $('dataTable').querySelector('tbody');
+
+      thead.innerHTML = '<tr>' + currentHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+      tbody.innerHTML = '';
+
+      const maxRows = Math.min(rows.length, 500);
+      const chunkSize = 100;
+      let idx = 0;
+
+      $('tableRowInfo').textContent = rows.length > maxRows
+        ? `Showing first ${maxRows} of ${rows.length} filtered rows`
+        : `Showing ${rows.length} filtered rows`;
+
+      function appendChunk() {
+        if (token !== tableRenderToken) return;
+        const frag = document.createDocumentFragment();
+        const end = Math.min(idx + chunkSize, maxRows);
+        for (; idx < end; idx++) {
+          const tr = document.createElement('tr');
+          const r = rows[idx];
+          tr.innerHTML = currentHeaders.map(h => `<td>${escapeHtml(r[h])}</td>`).join('');
+          frag.appendChild(tr);
+        }
+        tbody.appendChild(frag);
+        if (idx < maxRows) {
+          requestAnimationFrame(appendChunk);
+        }
+      }
+      if (maxRows > 0) requestAnimationFrame(appendChunk);
+    }
+
     function renderDashboard() {
       const rows = getFilteredRows();
       const xCol = $('xColSelect').value;
@@ -768,7 +867,6 @@
       $('primaryChartTitle').textContent = `${yCol} by ${xCol} (${agg.toUpperCase()})`;
       $('secondaryChartTitle').textContent = `Distribution (${sType})`;
 
-      // Primary chart
       if (primaryChartInstance) primaryChartInstance.destroy();
       const pChartType = pType === 'hbar' ? 'bar' : (pType === 'area' ? 'line' : pType);
       primaryChartInstance = new Chart($('primaryChart'), {
@@ -793,7 +891,6 @@
         }
       });
 
-      // Secondary chart
       if (secondaryChartInstance) secondaryChartInstance.destroy();
       const sLabels = labels.slice(0, 12);
       const sValues = values.slice(0, 12);
@@ -817,17 +914,7 @@
         }
       });
 
-      // Preview table
-      const thead = $('dataTable').querySelector('thead');
-      const tbody = $('dataTable').querySelector('tbody');
-      thead.innerHTML = '<tr>' + currentHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
-      const displayRows = rows.slice(0, 200);
-      tbody.innerHTML = displayRows.map(r =>
-        '<tr>' + currentHeaders.map(h => `<td>${escapeHtml(r[h])}</td>`).join('') + '</tr>'
-      ).join('');
-      $('tableRowInfo').textContent = rows.length > 200
-        ? `Showing first 200 of ${rows.length} filtered rows`
-        : `Showing ${rows.length} filtered rows`;
+      renderTableChunked(rows);
     }
 
     function downloadChart(canvasId, filename) {
