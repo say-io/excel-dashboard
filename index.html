@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    header h1 { margin: 0; font-size: 1.45rem; }
+    header p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #f8fafc;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .dropzone input { display: none; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f3f4f6; }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+      text-align: left;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+    .progress-fill.done { background: var(--success); }
+    .upload-badge {
+      display: none;
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      background: var(--success-bg);
+      color: #166534;
+      font-size: 0.86rem;
+      font-weight: 500;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Controls grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field select, .field input[type="text"], .field input[type="number"] {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      margin-top: 22px;
+    }
+
+    /* Sliders */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .slider-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+    .dual-range {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dual-range small { color: var(--muted); font-size: 0.75rem; }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+
+    /* Side-by-side charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chart-head h3 { margin: 0; font-size: 1rem; }
+    .chart-container {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    /* Data table */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #f3f4f6;
+      position: sticky;
+      top: 0;
+      font-weight: 600;
+    }
+    tr:hover td { background: #f9fafb; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Excel Dashboard</h1>
+        <p>Runs locally in your browser — your Excel files never leave your computer.</p>
+      </div>
+    </header>
+
+    <!-- Upload Card -->
+    <section class="card">
+      <div id="dropzone" class="dropzone">
+        <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
+        <p style="margin:0 0 8px;font-weight:600;">Drag & drop your Excel or CSV file here</p>
+        <p style="margin:0 0 12px;font-size:0.85rem;color:var(--muted);">Supports .xlsx, .xls, and .csv with multiple sheets or stacked tables</p>
+        <button type="button" class="btn" id="browseBtn">Choose File</button>
+
+        <!-- Progress bar -->
+        <div id="progressWrap" class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progressText">Preparing...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Uploaded confirmation badge -->
+      <div id="uploadBadge" class="upload-badge">
+        <span id="uploadSummary">Uploaded</span>
+        <button type="button" class="btn btn-outline" id="resetBtn" style="padding:4px 10px;font-size:0.8rem;">Upload Another</button>
+      </div>
+    </section>
+
+    <!-- Dashboard Workspace -->
+    <div id="workspace" class="hidden">
+      <!-- 1. Sheet / Table / Chart Controls -->
+      <section class="card">
+        <div class="controls-grid">
+          <div class="field">
+            <label for="sheetSelect">1. Sheet</label>
+            <select id="sheetSelect"></select>
+          </div>
+          <div class="field">
+            <label for="tableSelect">2. Detected Table</label>
+            <select id="tableSelect"></select>
+          </div>
+          <div class="field">
+            <label for="headerRowInput">Header Row # (in table)</label>
+            <input id="headerRowInput" type="number" min="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="xColSelect">X-Axis (Category)</label>
+            <select id="xColSelect"></select>
+          </div>
+          <div class="field">
+            <label for="yColSelect">Y-Axis (Value)</label>
+            <select id="yColSelect"></select>
+          </div>
+          <div class="field">
+            <label for="aggSelect">Aggregation</label>
+            <select id="aggSelect">
+              <option value="sum">Sum</option>
+              <option value="avg">Average</option>
+              <option value="count">Count</option>
+              <option value="raw">Raw Rows</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="primaryTypeSelect">Primary Chart</label>
+            <select id="primaryTypeSelect">
+              <option value="bar">Bar</option>
+              <option value="line">Line</option>
+              <option value="area">Area</option>
+              <option value="hbar">Horizontal Bar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="secondaryTypeSelect">Secondary Chart</label>
+            <select id="secondaryTypeSelect">
+              <option value="doughnut">Doughnut</option>
+              <option value="pie">Pie</option>
+              <option value="hbar">Horizontal Bar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="searchInput">Search / Filter Text</label>
+            <input id="searchInput" type="text" placeholder="Type name, ID, keyword..." />
+          </div>
+          <div class="checkbox-row">
+            <input id="excludeTotals" type="checkbox" checked />
+            <label for="excludeTotals" style="margin:0;text-transform:none;font-weight:500;">Hide "Total" rows</label>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <div class="slider-header">
+              <span>Top N Items on Charts</span>
+              <span id="topNLabel">All</span>
+            </div>
+            <input id="topNSlider" type="range" min="1" max="50" value="50" />
+          </div>
+          <div id="numericSlidersHost" style="display:contents;"></div>
+        </div>
+      </section>
+
+      <!-- 2. Live KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Rows Shown</div><div class="kpi-value" id="kpiCount">0</div></div>
+        <div class="kpi"><div class="kpi-label">Sum</div><div class="kpi-value" id="kpiSum">0</div></div>
+        <div class="kpi"><div class="kpi-label">Average</div><div class="kpi-value" id="kpiAvg">0</div></div>
+        <div class="kpi"><div class="kpi-label">Max</div><div class="kpi-value" id="kpiMax">0</div></div>
+        <div class="kpi"><div class="kpi-label">Min</div><div class="kpi-value" id="kpiMin">0</div></div>
+      </section>
+
+      <!-- 3. Side-by-Side Charts -->
+      <section class="charts-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="chart-head">
+            <h3 id="primaryChartTitle">Primary Chart</h3>
+            <button type="button" class="btn btn-outline" onclick="downloadChart('primaryChart', 'primary-chart.png')">Save PNG</button>
+          </div>
+          <div class="chart-container">
+            <canvas id="primaryChart"></canvas>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="chart-head">
+            <h3 id="secondaryChartTitle">Breakdown Chart</h3>
+            <button type="button" class="btn btn-outline" onclick="downloadChart('secondaryChart', 'breakdown-chart.png')">Save PNG</button>
+          </div>
+          <div class="chart-container">
+            <canvas id="secondaryChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Filtered Table Preview -->
+      <section class="card" style="margin-top:16px;">
+        <div class="chart-head">
+          <h3>Filtered Data Preview</h3>
+          <span id="tableRowInfo" style="font-size:0.84rem;color:var(--muted);"></span>
+        </div>
+        <div class="table-wrap">
+          <table id="dataTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const PALETTE = [
+      '#2563eb', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444',
+      '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1',
+      '#84cc16', '#06b6d4'
+    ];
+
+    let workbook = null;
+    let detectedTables = [];
+    let currentHeaders = [];
+    let currentRows = [];
+    let numericCols = [];
+    let rangeFilters = {};
+    let primaryChartInstance = null;
+    let secondaryChartInstance = null;
+
+    const $ = id => document.getElementById(id);
+
+    // Upload wiring
+    const dropzone = $('dropzone');
+    const fileInput = $('fileInput');
+    $('browseBtn').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+    dropzone.addEventListener('click', () => fileInput.click());
+    $('resetBtn').addEventListener('click', () => fileInput.click());
+
+    ['dragenter', 'dragover'].forEach(ev =>
+      dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); })
+    );
+    ['dragleave', 'drop'].forEach(ev =>
+      dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('dragover'); })
+    );
+    dropzone.addEventListener('drop', e => {
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+    fileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+    });
+
+    function setProgress(pct, text, done = false) {
+      $('progressWrap').style.display = 'block';
+      $('progressFill').style.width = pct + '%';
+      $('progressFill').classList.toggle('done', done);
+      $('progressText').textContent = text;
+      $('progressPct').textContent = Math.round(pct) + '%';
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    function handleFile(file) {
+      $('uploadBadge').style.display = 'none';
+      setProgress(5, `Reading ${file.name}...`);
+
+      const reader = new FileReader();
+      reader.onprogress = e => {
+        if (e.lengthComputable) {
+          const pct = Math.min(60, 5 + (e.loaded / e.total) * 55);
+          setProgress(pct, `Uploading ${file.name}...`);
+        }
+      };
+      reader.onload = e => {
+        setProgress(70, 'Parsing workbook...');
+        setTimeout(() => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            workbook = XLSX.read(data, { type: 'array' });
+            setProgress(88, 'Detecting sheets & tables...');
+
+            const sheetSelect = $('sheetSelect');
+            sheetSelect.innerHTML = workbook.SheetNames
+              .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
+              .join('');
+
+            loadSheet(workbook.SheetNames[0]);
+            setProgress(100, 'Upload complete!', true);
+
+            $('uploadSummary').textContent =
+              `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${workbook.SheetNames.length} sheet(s) • ${detectedTables.length} table(s) detected on current sheet`;
+            $('uploadBadge').style.display = 'flex';
+            $('workspace').classList.remove('hidden');
+          } catch (err) {
+            setProgress(100, 'Error reading file: ' + err.message);
+            $('progressFill').style.background = '#dc2626';
+          }
+        }, 40);
+      };
+      reader.onerror = () => setProgress(0, 'Failed to read file.');
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Detect stacked tables separated by blank rows inside a sheet
+    function detectTablesInSheet(ws) {
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
+      const blocks = [];
+      let current = [];
+
+      const isRowEmpty = r => !r || r.every(c => String(c ?? '').trim() === '');
+
+      for (let i = 0; i < aoa.length; i++) {
+        if (isRowEmpty(aoa[i])) {
+          if (current.length) {
+            blocks.push({ startRow: i - current.length + 1, rows: current });
+            current = [];
+          }
+        } else {
+          current.push(aoa[i]);
+        }
+      }
+      if (current.length) {
+        blocks.push({ startRow: aoa.length - current.length + 1, rows: current });
+      }
+
+      // Convert blocks into named tables
+      const tables = [];
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        const nonEmptyInFirst = b.rows[0].filter(c => String(c ?? '').trim() !== '');
+
+        // If a single-row title sits right above a data block, attach it as the name
+        let tableName = `Table ${tables.length + 1} (Row ${b.startRow})`;
+        let dataRows = b.rows;
+
+        if (b.rows.length === 1 && nonEmptyInFirst.length <= 2 && blocks[i + 1]) {
+          // Standalone title row above next block
+          const next = blocks[i + 1];
+          tables.push({
+            name: String(nonEmptyInFirst.join(' ')).trim(),
+            rows: next.rows
+          });
+          i++;
+          continue;
+        } else if (b.rows.length > 1 && nonEmptyInFirst.length === 1) {
+          // First row inside the block is a title banner
+          tableName = String(nonEmptyInFirst[0]).trim();
+          dataRows = b.rows.slice(1);
+        }
+
+        // Keep only non-trivial blocks
+        if (dataRows.length >= 2) {
+          tables.push({ name: tableName, rows: dataRows });
+        }
+      }
+
+      if (!tables.length && aoa.length) {
+        tables.push({ name: 'Full Sheet', rows: aoa.filter(r => !isRowEmpty(r)) });
+      }
+      return tables;
+    }
+
+    function loadSheet(sheetName) {
+      const ws = workbook.Sheets[sheetName];
+      detectedTables = detectTablesInSheet(ws);
+
+      const tableSelect = $('tableSelect');
+      tableSelect.innerHTML = detectedTables
+        .map((t, idx) => `<option value="${idx}">${escapeHtml(t.name)} (${Math.max(0, t.rows.length - 1)} rows)</option>`)
+        .join('');
+
+      $('headerRowInput').value = 1;
+      loadTable(0);
+    }
+
+    function loadTable(index) {
+      const tbl = detectedTables[index];
+      if (!tbl || !tbl.rows.length) return;
+
+      const headerIdx = Math.max(0, Math.min(tbl.rows.length - 1, Number($('headerRowInput').value) - 1));
+      const rawHeaders = tbl.rows[headerIdx] || [];
+      const colCount = Math.max(rawHeaders.length, ...tbl.rows.slice(headerIdx + 1).map(r => r.length));
+
+      currentHeaders = [];
+      for (let c = 0; c < colCount; c++) {
+        const h = String(rawHeaders[c] ?? '').trim();
+        currentHeaders.push(h || `Column ${c + 1}`);
+      }
+
+      currentRows = tbl.rows.slice(headerIdx + 1)
+        .filter(r => r.some(c => String(c ?? '').trim() !== ''))
+        .map(r => {
+          const obj = {};
+          currentHeaders.forEach((h, c) => { obj[h] = r[c] ?? ''; });
+          return obj;
+        });
+
+      detectNumericCols();
+      populateAxisSelectors();
+      buildSliders();
+      renderDashboard();
+    }
+
+    function parseNum(v) {
+      if (typeof v === 'number' && !isNaN(v)) return v;
+      const s = String(v ?? '').replace(/[%,₹$,\s]/g, '');
+      if (s === '') return NaN;
+      const n = Number(s);
+      return isNaN(n) ? NaN : n;
+    }
+
+    function detectNumericCols() {
+      numericCols = currentHeaders.filter(h => {
+        const vals = currentRows.map(r => parseNum(r[h])).filter(n => !isNaN(n));
+        return vals.length >= Math.max(1, currentRows.length * 0.4);
+      });
+    }
+
+    function populateAxisSelectors() {
+      const xSel = $('xColSelect');
+      const ySel = $('yColSelect');
+      xSel.innerHTML = currentHeaders.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      const yOptions = numericCols.length ? numericCols : currentHeaders;
+      ySel.innerHTML = yOptions.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      if (numericCols.length && xSel.value === ySel.value && currentHeaders.length > 1) {
+        xSel.value = currentHeaders.find(h => h !== ySel.value) || currentHeaders[0];
+      }
+    }
+
+    function buildSliders() {
+      const host = $('numericSlidersHost');
+      host.innerHTML = '';
+      rangeFilters = {};
+
+      // Up to 2 numeric sliders so the UI stays clean and simple
+      numericCols.slice(0, 2).forEach(col => {
+        const nums = currentRows.map(r => parseNum(r[col])).filter(n => !isNaN(n));
+        if (!nums.length) return;
+        const min = Math.floor(Math.min(...nums));
+        const max = Math.ceil(Math.max(...nums));
+        if (min === max) return;
+
+        rangeFilters[col] = { min, max, curMin: min, curMax: max };
+
+        const box = document.createElement('div');
+        box.className = 'slider-box';
+        box.innerHTML = `
+          <div class="slider-header">
+            <span>${escapeHtml(col)}</span>
+            <span id="lbl-${escapeHtml(col)}">${min} – ${max}</span>
+          </div>
+          <div class="dual-range">
+            <small>Min</small>
+            <input type="range" min="${min}" max="${max}" value="${min}" data-col="${escapeHtml(col)}" data-bound="min" />
+            <small>Max</small>
+            <input type="range" min="${min}" max="${max}" value="${max}" data-col="${escapeHtml(col)}" data-bound="max" />
+          </div>
+        `;
+        host.appendChild(box);
+      });
+
+      host.querySelectorAll('input[type="range"]').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const col = e.target.dataset.col;
+          const bound = e.target.dataset.bound;
+          const val = Number(e.target.value);
+          const f = rangeFilters[col];
+          if (bound === 'min') f.curMin = Math.min(val, f.curMax);
+          else f.curMax = Math.max(val, f.curMin);
+          document.getElementById(`lbl-${col}`).textContent = `${f.curMin} – ${f.curMax}`;
+          renderDashboard();
+        });
+      });
+
+      const topSlider = $('topNSlider');
+      topSlider.max = Math.max(10, Math.min(100, currentRows.length || 10));
+      topSlider.value = topSlider.max;
+      $('topNLabel').textContent = 'All';
+    }
+
+    function getFilteredRows() {
+      const q = $('searchInput').value.trim().toLowerCase();
+      const hideTotals = $('excludeTotals').checked;
+
+      return currentRows.filter(row => {
+        if (hideTotals) {
+          const firstVals = Object.values(row).slice(0, 2).map(v => String(v ?? '').toLowerCase());
+          if (firstVals.some(v => v === 'total' || v === 'grand total' || v.startsWith('total '))) return false;
+        }
+        if (q) {
+          const match = Object.values(row).some(v => String(v ?? '').toLowerCase().includes(q));
+          if (!match) return false;
+        }
+        for (const col of Object.keys(rangeFilters)) {
+          const f = rangeFilters[col];
+          const n = parseNum(row[col]);
+          if (!isNaN(n) && (n < f.curMin || n > f.curMax)) return false;
+        }
+        return true;
+      });
+    }
+
+    function aggregateData(rows, xCol, yCol, agg) {
+      if (agg === 'raw') {
+        return {
+          labels: rows.map((r, i) => String(r[xCol] || `Row ${i + 1}`)),
+          values: rows.map(r => parseNum(r[yCol]) || 0)
+        };
+      }
+      const groups = new Map();
+      rows.forEach(r => {
+        const key = String(r[xCol] || '(Blank)');
+        const val = parseNum(r[yCol]);
+        if (!groups.has(key)) groups.set(key, []);
+        if (!isNaN(val)) groups.get(key).push(val);
+        else if (agg === 'count') groups.get(key).push(1);
+      });
+      const entries = [];
+      groups.forEach((vals, key) => {
+        let out = 0;
+        if (agg === 'sum') out = vals.reduce((a, b) => a + b, 0);
+        else if (agg === 'avg') out = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+        else if (agg === 'count') out = vals.length;
+        entries.push({ key, out });
+      });
+      entries.sort((a, b) => b.out - a.out);
+      return { labels: entries.map(e => e.key), values: entries.map(e => Number(e.out.toFixed(2))) };
+    }
+
+    function renderDashboard() {
+      const rows = getFilteredRows();
+      const xCol = $('xColSelect').value;
+      const yCol = $('yColSelect').value;
+      const agg = $('aggSelect').value;
+
+      const yNums = rows.map(r => parseNum(r[yCol])).filter(n => !isNaN(n));
+      const sum = yNums.reduce((a, b) => a + b, 0);
+      const avg = yNums.length ? sum / yNums.length : 0;
+      $('kpiCount').textContent = rows.length.toLocaleString();
+      $('kpiSum').textContent = sum.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      $('kpiAvg').textContent = avg.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      $('kpiMax').textContent = yNums.length ? Math.max(...yNums).toLocaleString() : '0';
+      $('kpiMin').textContent = yNums.length ? Math.min(...yNums).toLocaleString() : '0';
+
+      let { labels, values } = aggregateData(rows, xCol, yCol, agg);
+      const topSlider = $('topNSlider');
+      const topN = Number(topSlider.value);
+      const showAll = topN >= Number(topSlider.max);
+      $('topNLabel').textContent = showAll ? `All (${labels.length})` : `Top ${topN}`;
+      if (!showAll) {
+        labels = labels.slice(0, topN);
+        values = values.slice(0, topN);
+      }
+
+      const pType = $('primaryTypeSelect').value;
+      const sType = $('secondaryTypeSelect').value;
+      $('primaryChartTitle').textContent = `${yCol} by ${xCol} (${agg.toUpperCase()})`;
+      $('secondaryChartTitle').textContent = `Distribution (${sType})`;
+
+      // Primary chart
+      if (primaryChartInstance) primaryChartInstance.destroy();
+      const pChartType = pType === 'hbar' ? 'bar' : (pType === 'area' ? 'line' : pType);
+      primaryChartInstance = new Chart($('primaryChart'), {
+        type: pChartType,
+        data: {
+          labels,
+          datasets: [{
+            label: yCol,
+            data: values,
+            backgroundColor: pChartType === 'line' ? 'rgba(37,99,235,0.18)' : PALETTE,
+            borderColor: '#2563eb',
+            borderWidth: 2,
+            fill: pType === 'area',
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: pType === 'hbar' ? 'y' : 'x',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Secondary chart
+      if (secondaryChartInstance) secondaryChartInstance.destroy();
+      const sLabels = labels.slice(0, 12);
+      const sValues = values.slice(0, 12);
+      secondaryChartInstance = new Chart($('secondaryChart'), {
+        type: sType === 'hbar' ? 'bar' : sType,
+        data: {
+          labels: sLabels,
+          datasets: [{
+            label: yCol,
+            data: sValues,
+            backgroundColor: PALETTE
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: sType === 'hbar' ? 'y' : 'x',
+          plugins: {
+            legend: { display: sType !== 'hbar', position: 'bottom' }
+          }
+        }
+      });
+
+      // Preview table
+      const thead = $('dataTable').querySelector('thead');
+      const tbody = $('dataTable').querySelector('tbody');
+      thead.innerHTML = '<tr>' + currentHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+      const displayRows = rows.slice(0, 200);
+      tbody.innerHTML = displayRows.map(r =>
+        '<tr>' + currentHeaders.map(h => `<td>${escapeHtml(r[h])}</td>`).join('') + '</tr>'
+      ).join('');
+      $('tableRowInfo').textContent = rows.length > 200
+        ? `Showing first 200 of ${rows.length} filtered rows`
+        : `Showing ${rows.length} filtered rows`;
+    }
+
+    function downloadChart(canvasId, filename) {
+      const url = $(canvasId).toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Event bindings
+    $('sheetSelect').addEventListener('change', e => loadSheet(e.target.value));
+    $('tableSelect').addEventListener('change', e => {
+      $('headerRowInput').value = 1;
+      loadTable(Number(e.target.value));
+    });
+    $('headerRowInput').addEventListener('change', () => loadTable(Number($('tableSelect').value)));
+    ['xColSelect', 'yColSelect', 'aggSelect', 'primaryTypeSelect', 'secondaryTypeSelect', 'excludeTotals']
+      .forEach(id => $(id).addEventListener('change', renderDashboard));
+    $('searchInput').addEventListener('input', renderDashboard);
+    $('topNSlider').addEventListener('input', renderDashboard);
+  </script>
+</body>
+</html>
