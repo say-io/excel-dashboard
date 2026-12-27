@@ -1004,7 +1004,6 @@
             <select id="summaryWeekMode">
               <option value="separate">Separate All</option>
               <option value="combine">Combine All</option>
-              <option value="score-asc">Arrange by Low to High</option>
             </select>
           </div>
           <span id="summaryTableInfo" style="font-size:0.82rem;color:var(--muted);"></span>
@@ -1710,8 +1709,8 @@
         };
         return options;
       };
-      const barColors = color => highlight.map(isSelected => isSelected ? color : `${color}44`);
-      const barBorders = color => highlight.map(isSelected => isSelected ? color : `${color}77`);
+      const barColors = color => highlight.map(isSelected => isSelected ? color : `${color}88`);
+      const barBorders = color => highlight.map(isSelected => isSelected ? color : `${color}bb`);
       const barBorderWidths = () => highlight.map(isSelected => isSelected ? 2 : 0);
 
       weeklyTripsChartInstance = new Chart($('weeklyTripsChart'), {
@@ -1720,7 +1719,7 @@
           labels,
           datasets: [
             { label: 'Trips with at least 1 ping', data: periodStats.map(week => week.locatedTrips), backgroundColor: barColors('#10b981'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
-            { label: 'Trips with 0 pings', data: periodStats.map(week => week.missingLocationTrips), backgroundColor: barColors('#cbd5e1'), borderColor: barBorders('#64748b'), borderWidth: barBorderWidths(), borderRadius: 3 }
+            { label: 'Trips with 0 pings', data: periodStats.map(week => week.missingLocationTrips), backgroundColor: barColors('#94a3b8'), borderColor: barBorders('#64748b'), borderWidth: barBorderWidths(), borderRadius: 3 }
           ]
         },
         options: optionsForStackedBars()
@@ -1732,7 +1731,7 @@
           labels,
           datasets: [
             { label: 'Trips with 12+ pings per hour', data: periodStats.map(week => week.pingTrips), backgroundColor: barColors('#2563eb'), borderColor: barBorders('#1d4ed8'), borderWidth: barBorderWidths(), borderRadius: 3 },
-            { label: 'Trips with under 12 pings per hour', data: periodStats.map(week => week.missedPingTrips), backgroundColor: barColors('#fbbf24'), borderColor: barBorders('#b45309'), borderWidth: barBorderWidths(), borderRadius: 3 }
+            { label: 'Trips with under 12 pings per hour', data: periodStats.map(week => week.missedPingTrips), backgroundColor: barColors('#d97706'), borderColor: barBorders('#92400e'), borderWidth: barBorderWidths(), borderRadius: 3 }
           ]
         },
         options: optionsForStackedBars()
@@ -1743,9 +1742,9 @@
         data: {
           labels,
           datasets: [
-            { label: 'Valid IDs', data: periodStats.map(week => week.validVehicles), backgroundColor: barColors('#10b981'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
-            { label: 'Invalid IDs', data: periodStats.map(week => week.invalidVehicles), backgroundColor: barColors('#f87171'), borderColor: barBorders('#b91c1c'), borderWidth: barBorderWidths(), borderRadius: 3 },
-            { label: 'Corrected IDs', data: periodStats.map(week => week.correctedVehicles), backgroundColor: barColors('#2563eb'), borderColor: barBorders('#1d4ed8'), borderWidth: barBorderWidths(), borderRadius: 3 }
+            { label: 'Valid IDs', data: periodStats.map(week => week.validVehicles), backgroundColor: barColors('#059669'), borderColor: barBorders('#047857'), borderWidth: barBorderWidths(), borderRadius: 3 },
+            { label: 'Invalid IDs', data: periodStats.map(week => week.invalidVehicles), backgroundColor: barColors('#dc2626'), borderColor: barBorders('#991b1b'), borderWidth: barBorderWidths(), borderRadius: 3 },
+            { label: 'Corrected IDs', data: periodStats.map(week => week.correctedVehicles), backgroundColor: barColors('#1d4ed8'), borderColor: barBorders('#1e40af'), borderWidth: barBorderWidths(), borderRadius: 3 }
           ]
         },
         options: optionsForGroupedBars()
@@ -2369,11 +2368,9 @@
     });
     $('summaryWeekMode').addEventListener('change', () => {
       weeklySummaryWeekMode = $('summaryWeekMode').value;
-      weeklySummarySort = weeklySummaryWeekMode === 'score-asc'
-        ? { key: 'score', direction: 'asc' }
-        : weeklySummaryWeekMode === 'separate'
-          ? { key: 'week', direction: 'asc' }
-          : { key: 'score', direction: 'desc' };
+      weeklySummarySort = weeklySummaryWeekMode === 'separate'
+        ? { key: 'week', direction: 'asc' }
+        : { key: 'score', direction: 'desc' };
       renderWeeklySummaryTable(getSelectedSummaryWeek(), getSelectedSummaryProvider());
     });
     $('weeklySummaryTable').querySelector('thead').addEventListener('click', event => {
