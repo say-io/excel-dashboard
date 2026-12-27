@@ -517,6 +517,109 @@
         transition-duration: 0.01ms !important;
       }
     }
+    .weekly-dashboard { margin-top: 18px; }
+    .weekly-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .weekly-heading h2 { margin: 3px 0 4px; font-size: 1.35rem; letter-spacing: -0.025em; }
+    .weekly-heading p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+    .eyebrow {
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .weekly-filters {
+      display: grid;
+      grid-template-columns: minmax(130px, 170px) minmax(180px, 240px) minmax(155px, 190px);
+      align-items: end;
+      gap: 10px;
+    }
+    .weekly-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .weekly-kpi {
+      min-width: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .weekly-kpi:nth-child(2) { border-top-color: #0ea5e9; }
+    .weekly-kpi:nth-child(3) { border-top-color: #10b981; }
+    .weekly-kpi:nth-child(4) { border-top-color: #8b5cf6; }
+    .weekly-kpi:nth-child(5) { border-top-color: #f59e0b; }
+    .weekly-kpi-label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+    }
+    .weekly-kpi-value {
+      margin-top: 6px;
+      color: var(--text);
+      font-size: 1.55rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .weekly-kpi-note { margin-top: 6px; color: var(--muted); font-size: 0.73rem; }
+    .weekly-charts-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .weekly-chart-container { position: relative; width: 100%; height: 300px; }
+    .weekly-chart-caption { margin: -5px 0 10px; color: var(--muted); font-size: 0.76rem; }
+    .leaderboard-controls { display: flex; align-items: center; gap: 10px; }
+    .leaderboard-controls .field { min-width: 170px; }
+    .weekly-table-wrap { max-height: 520px; }
+    .weekly-table-wrap td:first-child { font-weight: 600; color: var(--text); }
+    .score-pill {
+      display: inline-flex;
+      min-width: 54px;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-pill.strong { color: #047857; background: #ecfdf5; }
+    .score-pill.steady { color: #92400e; background: #fffbeb; }
+    .score-pill.attention { color: #b91c1c; background: #fef2f2; }
+    .weekly-empty {
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+    }
+    @media (max-width: 1100px) {
+      .weekly-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+      .weekly-filters { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      .weekly-charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .weekly-heading { align-items: stretch; }
+      .weekly-heading h2 { font-size: 1.2rem; }
+      .weekly-filters { grid-template-columns: 1fr; }
+      .weekly-chart-container { height: 250px; }
+      .leaderboard-controls { width: 100%; }
+      .leaderboard-controls .field { flex: 1; }
+    }
   </style>
 </head>
 <body>
@@ -701,6 +804,98 @@
         </div>
       </section>
     </div>
+
+    <div id="weeklySummaryDashboard" class="weekly-dashboard hidden">
+      <section class="card weekly-heading">
+        <div>
+          <div class="eyebrow">Compiled weekly summary · Weeks 41–50</div>
+          <h2>Service Provider Performance</h2>
+          <p>Track delivery volume, compliance, and score movement across the weekly report.</p>
+        </div>
+        <div class="weekly-filters">
+          <div class="field">
+            <label for="summaryWeekSelect">Focus week</label>
+            <select id="summaryWeekSelect"></select>
+          </div>
+          <div class="field">
+            <label for="summaryProviderSearch">Find provider</label>
+            <input id="summaryProviderSearch" type="text" placeholder="Search provider..." />
+          </div>
+          <div class="field">
+            <label for="summarySortSelect">Scorecard order</label>
+            <select id="summarySortSelect">
+              <option value="low">Lowest score first</option>
+              <option value="high">Highest score first</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="weekly-kpi-grid" aria-label="Selected week summary">
+        <div class="weekly-kpi">
+          <div class="weekly-kpi-label">Total trips</div>
+          <div class="weekly-kpi-value" id="summaryTrips">—</div>
+          <div class="weekly-kpi-note" id="summaryTripsNote"></div>
+        </div>
+        <div class="weekly-kpi">
+          <div class="weekly-kpi-label">Active providers</div>
+          <div class="weekly-kpi-value" id="summaryActive">—</div>
+          <div class="weekly-kpi-note" id="summaryActiveNote"></div>
+        </div>
+        <div class="weekly-kpi">
+          <div class="weekly-kpi-label">Avg. SP compliance</div>
+          <div class="weekly-kpi-value" id="summaryCompliance">—</div>
+          <div class="weekly-kpi-note" id="summaryComplianceNote">Average across active providers</div>
+        </div>
+        <div class="weekly-kpi">
+          <div class="weekly-kpi-label">12-ping compliance</div>
+          <div class="weekly-kpi-value" id="summaryPings">—</div>
+          <div class="weekly-kpi-note" id="summaryPingsNote">Average across active providers</div>
+        </div>
+        <div class="weekly-kpi">
+          <div class="weekly-kpi-label">Avg. performance score</div>
+          <div class="weekly-kpi-value" id="summaryScore">—</div>
+          <div class="weekly-kpi-note" id="summaryScoreNote">Out of 5.0 · active providers</div>
+        </div>
+      </section>
+
+      <section class="weekly-charts-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="chart-head"><h3>Weekly trip volume</h3></div>
+          <p class="weekly-chart-caption">Total trips across providers · focus week highlighted</p>
+          <div class="weekly-chart-container"><canvas id="weeklyTripsChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="chart-head"><h3>Compliance trend</h3></div>
+          <p class="weekly-chart-caption">Average provider compliance by report week</p>
+          <div class="weekly-chart-container"><canvas id="weeklyComplianceChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="chart-head">
+          <div>
+            <h3>Weekly provider scorecard</h3>
+            <p class="weekly-chart-caption" style="margin:4px 0 0;">Use the focus week and search to find providers that need follow-up.</p>
+          </div>
+          <span id="summaryTableInfo" style="font-size:0.82rem;color:var(--muted);"></span>
+        </div>
+        <div class="table-wrap weekly-table-wrap">
+          <table id="weeklySummaryTable">
+            <thead>
+              <tr>
+                <th>Service provider</th>
+                <th>Trips</th>
+                <th>SP compliance</th>
+                <th>12-ping compliance</th>
+                <th>Score / 5</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script>
@@ -723,6 +918,9 @@
     let loadStartTime = 0;
     let tableRenderToken = 0;
     let isUploading = false;
+    let weeklySummaryData = null;
+    let weeklyTripsChartInstance = null;
+    let weeklyComplianceChartInstance = null;
     const XLSX_WORKER_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 
     const $ = id => document.getElementById(id);
@@ -810,9 +1008,11 @@
         self.onmessage = event => {
           try {
             const workbook = XLSX.read(new Uint8Array(event.data), { type: 'array' });
-            self.postMessage({ type: 'extracting', sheetCount: workbook.SheetNames.length });
+            const summarySheet = workbook.SheetNames.find(name => /^combined\\s+summary$/i.test(name));
+            const sheetNames = summarySheet ? [summarySheet] : workbook.SheetNames;
+            self.postMessage({ type: 'extracting', sheetCount: sheetNames.length });
             const sheets = [];
-            workbook.SheetNames.forEach((name, index) => {
+            sheetNames.forEach((name, index) => {
               sheets.push({
                 name,
                 rows: XLSX.utils.sheet_to_json(workbook.Sheets[name], {
@@ -825,10 +1025,15 @@
                 type: 'progress',
                 sheetName: name,
                 sheetIndex: index + 1,
-                sheetCount: workbook.SheetNames.length
+                sheetCount: sheetNames.length
               });
             });
-            self.postMessage({ type: 'done', sheetNames: workbook.SheetNames, sheets });
+            self.postMessage({
+              type: 'done',
+              sheetNames,
+              sheets,
+              sourceSheetCount: workbook.SheetNames.length
+            });
           } catch (error) {
             self.postMessage({ type: 'error', message: error.message || String(error) });
           }
@@ -887,6 +1092,267 @@
       });
     }
 
+    function parseSummaryNumber(value) {
+      if (typeof value === 'number' && Number.isFinite(value)) return value;
+      const match = String(value ?? '').trim().match(/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/);
+      return match ? Number(match[0].replace(/,/g, '')) : null;
+    }
+
+    function parseSummaryPercent(value) {
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        return value > 1 ? value / 100 : value;
+      }
+      const text = String(value ?? '').trim();
+      const match = text.match(/\(\s*([\d,]+(?:\.\d+)?)\s*%\s*\)/) ||
+        text.match(/([\d,]+(?:\.\d+)?)\s*%/);
+      if (match) return Number(match[1].replace(/,/g, '')) / 100;
+      const number = parseSummaryNumber(text);
+      return number === null ? null : (number > 1 ? number / 100 : number);
+    }
+
+    function parseWeeklySummary(rows) {
+      const headerIndex = rows.findIndex((row, index) =>
+        index < 20 &&
+        String(row[0] ?? '').trim().toLowerCase() === 'sp' &&
+        String(row[1] ?? '').trim().toLowerCase() === 'week 41' &&
+        String(row[19] ?? '').trim().toLowerCase() === 'week 50'
+      );
+      if (headerIndex < 0) return null;
+
+      const weekHeaders = rows[headerIndex];
+      const metricHeaders = rows[headerIndex + 1] || [];
+      if (
+        String(metricHeaders[1] ?? '').trim().toLowerCase() !== 'total trips' ||
+        String(metricHeaders[23] ?? '').trim().toLowerCase() !== 'compliance' ||
+        String(metricHeaders[45] ?? '').trim().toLowerCase() !== 'compliance' ||
+        String(metricHeaders[70] ?? '').trim().toLowerCase() !== 'score'
+      ) return null;
+
+      const weeks = Array.from({ length: 10 }, (_, index) => {
+        const match = String(weekHeaders[1 + index * 2] ?? '').match(/week\s+(\d+)/i);
+        return match ? Number(match[1]) : null;
+      });
+      if (weeks.some(week => week === null)) return null;
+
+      const providers = rows.slice(headerIndex + 2)
+        .map(row => {
+          const name = [row[0], row[22], row[44], row[66]]
+            .find(value => String(value ?? '').trim() !== '');
+          if (name === undefined) return null;
+          return {
+            name: String(name).trim(),
+            weeks: weeks.map((week, index) => ({
+              week,
+              trips: parseSummaryNumber(row[1 + index * 2]),
+              compliance: parseSummaryPercent(row[23 + index * 2]),
+              pingCompliance: parseSummaryPercent(row[45 + index * 2]),
+              score: parseSummaryNumber(row[70 + index * 4])
+            }))
+          };
+        })
+        .filter(Boolean);
+
+      return providers.length ? { weeks, providers } : null;
+    }
+
+    function destroyWeeklySummaryCharts() {
+      if (weeklyTripsChartInstance) weeklyTripsChartInstance.destroy();
+      if (weeklyComplianceChartInstance) weeklyComplianceChartInstance.destroy();
+      weeklyTripsChartInstance = null;
+      weeklyComplianceChartInstance = null;
+    }
+
+    function getWeeklySummaryStats(weekIndex) {
+      const active = weeklySummaryData.providers
+        .map(provider => provider.weeks[weekIndex])
+        .filter(week => week && week.trips !== null && week.trips > 0);
+      const mean = values => {
+        const valid = values.filter(value => value !== null && Number.isFinite(value));
+        return valid.length ? valid.reduce((total, value) => total + value, 0) / valid.length : null;
+      };
+      return {
+        totalTrips: active.reduce((total, week) => total + week.trips, 0),
+        activeProviders: active.length,
+        avgCompliance: mean(active.map(week => week.compliance)),
+        avgPingCompliance: mean(active.map(week => week.pingCompliance)),
+        avgScore: mean(active.map(week => week.score))
+      };
+    }
+
+    function formatSummaryPercent(value) {
+      return value === null ? '—' : `${(value * 100).toFixed(1)}%`;
+    }
+
+    function formatSummaryDelta(current, previous, type, previousWeek) {
+      if (previous === null || current === null) return 'No prior-week comparison';
+      const delta = current - previous;
+      const sign = delta > 0 ? '+' : '';
+      if (type === 'percent') return `${sign}${(delta * 100).toFixed(1)} pts vs Week ${previousWeek}`;
+      if (type === 'relative') {
+        if (previous === 0) return `${sign}${delta.toLocaleString()} vs Week ${previousWeek}`;
+        return `${sign}${((delta / Math.abs(previous)) * 100).toFixed(1)}% vs Week ${previousWeek}`;
+      }
+      if (type === 'score') return `${sign}${delta.toFixed(2)} pts vs Week ${previousWeek}`;
+      return `${sign}${delta.toLocaleString()} vs Week ${previousWeek}`;
+    }
+
+    function getSelectedSummaryWeekIndex() {
+      const selected = Number($('summaryWeekSelect').value);
+      const index = weeklySummaryData.weeks.indexOf(selected);
+      return index < 0 ? weeklySummaryData.weeks.length - 1 : index;
+    }
+
+    function renderWeeklySummaryDashboard() {
+      if (!weeklySummaryData) return;
+      const selectedIndex = getSelectedSummaryWeekIndex();
+      const week = weeklySummaryData.weeks[selectedIndex];
+      const stats = getWeeklySummaryStats(selectedIndex);
+      const previousIndex = selectedIndex - 1;
+      const previousStats = previousIndex >= 0 ? getWeeklySummaryStats(previousIndex) : null;
+      const previousWeek = previousIndex >= 0 ? weeklySummaryData.weeks[previousIndex] : null;
+
+      $('summaryTrips').textContent = Math.round(stats.totalTrips).toLocaleString();
+      $('summaryActive').textContent = stats.activeProviders.toLocaleString();
+      $('summaryCompliance').textContent = formatSummaryPercent(stats.avgCompliance);
+      $('summaryPings').textContent = formatSummaryPercent(stats.avgPingCompliance);
+      $('summaryScore').textContent = stats.avgScore === null ? '—' : stats.avgScore.toFixed(2);
+      $('summaryTripsNote').textContent = previousStats
+        ? formatSummaryDelta(stats.totalTrips, previousStats.totalTrips, 'relative', previousWeek)
+        : `Week ${week} baseline`;
+      $('summaryActiveNote').textContent = previousStats
+        ? formatSummaryDelta(stats.activeProviders, previousStats.activeProviders, 'count', previousWeek)
+        : `Week ${week} baseline`;
+      $('summaryComplianceNote').textContent = previousStats
+        ? formatSummaryDelta(stats.avgCompliance, previousStats.avgCompliance, 'percent', previousWeek)
+        : 'Average across active providers · baseline week';
+      $('summaryPingsNote').textContent = previousStats
+        ? formatSummaryDelta(stats.avgPingCompliance, previousStats.avgPingCompliance, 'percent', previousWeek)
+        : 'Average across active providers · baseline week';
+      $('summaryScoreNote').textContent = previousStats
+        ? formatSummaryDelta(stats.avgScore, previousStats.avgScore, 'score', previousWeek)
+        : 'Out of 5.0 · active providers · baseline week';
+
+      renderWeeklySummaryCharts(selectedIndex);
+      renderWeeklySummaryTable(selectedIndex);
+    }
+
+    function renderWeeklySummaryCharts(selectedIndex) {
+      destroyWeeklySummaryCharts();
+      const weeks = weeklySummaryData.weeks;
+      const stats = weeks.map((_, index) => getWeeklySummaryStats(index));
+      const labels = weeks.map(week => `Week ${week}`);
+      const activeColors = weeks.map((_, index) => index === selectedIndex ? '#1d4ed8' : 'rgba(37, 99, 235, 0.38)');
+
+      weeklyTripsChartInstance = new Chart($('weeklyTripsChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Total trips',
+            data: stats.map(week => week.totalTrips),
+            backgroundColor: activeColors,
+            borderColor: weeks.map((_, index) => index === selectedIndex ? '#1d4ed8' : '#93c5fd'),
+            borderWidth: 1,
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#64748b' } },
+            y: { beginAtZero: true, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }
+          }
+        }
+      });
+
+      const lineColors = ['#2563eb', '#10b981'];
+      const lineData = [
+        { label: 'SP compliance', key: 'avgCompliance', color: lineColors[0] },
+        { label: '12-ping compliance', key: 'avgPingCompliance', color: lineColors[1] }
+      ];
+      weeklyComplianceChartInstance = new Chart($('weeklyComplianceChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: lineData.map(dataset => ({
+            label: dataset.label,
+            data: stats.map(week => week[dataset.key]),
+            borderColor: dataset.color,
+            backgroundColor: dataset.color,
+            pointBackgroundColor: weeks.map((_, index) => index === selectedIndex ? '#0f172a' : dataset.color),
+            pointRadius: weeks.map((_, index) => index === selectedIndex ? 5 : 3),
+            pointHoverRadius: 6,
+            borderWidth: 2,
+            tension: 0.3,
+            spanGaps: true
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { intersect: false, mode: 'index' },
+          plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: '#475569' } },
+            tooltip: {
+              callbacks: {
+                label: context => `${context.dataset.label}: ${formatSummaryPercent(context.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#64748b' } },
+            y: {
+              min: 0,
+              max: 1,
+              ticks: { color: '#64748b', callback: value => `${Math.round(value * 100)}%` },
+              grid: { color: '#e2e8f0' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderWeeklySummaryTable(weekIndex) {
+      const query = $('summaryProviderSearch').value.trim().toLowerCase();
+      const sortLowFirst = $('summarySortSelect').value === 'low';
+      const providers = weeklySummaryData.providers
+        .map(provider => ({ name: provider.name, ...provider.weeks[weekIndex] }))
+        .filter(provider => provider.trips !== null && provider.trips > 0)
+        .filter(provider => !query || provider.name.toLowerCase().includes(query))
+        .sort((a, b) => {
+          if (a.score === null && b.score !== null) return 1;
+          if (b.score === null && a.score !== null) return -1;
+          const scoreOrder = (a.score ?? 0) - (b.score ?? 0);
+          return (sortLowFirst ? scoreOrder : -scoreOrder) || b.trips - a.trips;
+        });
+      const limit = query ? providers.length : 15;
+      const visible = providers.slice(0, limit);
+      const tbody = $('weeklySummaryTable').querySelector('tbody');
+
+      $('summaryTableInfo').textContent = query
+        ? `${providers.length} matching active provider(s)`
+        : `Showing ${visible.length} of ${providers.length} active provider(s)`;
+      if (!visible.length) {
+        tbody.innerHTML = '<tr><td class="weekly-empty" colspan="5">No active providers match this week and search.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = visible.map(provider => {
+        const scoreClass = provider.score === null ? '' :
+          (provider.score >= 4 ? 'strong' : (provider.score >= 2.5 ? 'steady' : 'attention'));
+        const score = provider.score === null ? '—' : provider.score.toFixed(1);
+        return `<tr>
+          <td>${escapeHtml(provider.name)}</td>
+          <td>${Math.round(provider.trips).toLocaleString()}</td>
+          <td>${formatSummaryPercent(provider.compliance)}</td>
+          <td>${formatSummaryPercent(provider.pingCompliance)}</td>
+          <td><span class="score-pill ${scoreClass}">${score}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
     async function handleFile(file) {
       if (isUploading) return;
       isUploading = true;
@@ -895,6 +1361,10 @@
       $('browseBtn').disabled = true;
       $('resetBtn').disabled = true;
       $('uploadBadge').style.display = 'none';
+      $('workspace').classList.add('hidden');
+      $('weeklySummaryDashboard').classList.add('hidden');
+      weeklySummaryData = null;
+      destroyWeeklySummaryCharts();
       startTimer();
       $('progressDetail').textContent = `${file.name} · ${formatBytes(file.size)} · processed locally`;
       setProgress(5, `Reading ${file.name}...`);
@@ -926,28 +1396,42 @@
           SheetNames: parsed.sheetNames,
           Sheets: Object.fromEntries(parsed.sheets.map(sheet => [sheet.name, sheet.rows]))
         };
+        weeklySummaryData = parseWeeklySummary(workbook.Sheets[workbook.SheetNames[0]]);
 
-        setProgress(84, 'Detecting tables...');
-        $('progressDetail').textContent = `${workbook.SheetNames.length} sheet(s) ready · finding tables in the first sheet`;
+        setProgress(84, weeklySummaryData ? 'Preparing weekly scorecard...' : 'Detecting tables...');
+        $('progressDetail').textContent = weeklySummaryData
+          ? `${weeklySummaryData.providers.length} providers · ${weeklySummaryData.weeks.length} weeks · raw detail tabs skipped`
+          : `${workbook.SheetNames.length} sheet(s) ready · finding tables in the first sheet`;
         await nextFrame();
-
-        const sheetSelect = $('sheetSelect');
-        sheetSelect.innerHTML = workbook.SheetNames
-          .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
-          .join('');
 
         setProgress(90, 'Building your dashboard...');
         await nextFrame();
-        loadSheet(workbook.SheetNames[0]);
+        if (weeklySummaryData) {
+          $('summaryWeekSelect').innerHTML = weeklySummaryData.weeks
+            .map(week => `<option value="${week}">Week ${week}</option>`)
+            .join('');
+          $('summaryWeekSelect').value = String(weeklySummaryData.weeks[weeklySummaryData.weeks.length - 1]);
+          $('summaryProviderSearch').value = '';
+          $('summarySortSelect').value = 'low';
+          $('weeklySummaryDashboard').classList.remove('hidden');
+          renderWeeklySummaryDashboard();
+        } else {
+          const sheetSelect = $('sheetSelect');
+          sheetSelect.innerHTML = workbook.SheetNames
+            .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
+            .join('');
+          loadSheet(workbook.SheetNames[0]);
+          $('workspace').classList.remove('hidden');
+        }
 
         stopTimer();
         setProgress(100, 'Workbook ready', { done: true });
 
-        $('uploadSummary').textContent =
-          `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${workbook.SheetNames.length} sheet(s) • ${detectedTables.length} table(s) detected on current sheet`;
+        $('uploadSummary').textContent = weeklySummaryData
+          ? `Loaded ${file.name} (${formatBytes(file.size)}) · weekly summary for ${weeklySummaryData.providers.length} providers · raw tabs skipped`
+          : `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${parsed.sourceSheetCount} sheet(s) • ${detectedTables.length} table(s) detected on current sheet`;
         $('progressDetail').textContent = 'Your workbook was processed locally and was not uploaded.';
         $('uploadBadge').style.display = 'flex';
-        $('workspace').classList.remove('hidden');
       } catch (err) {
         stopTimer();
         const message = err instanceof Error ? err.message : String(err);
@@ -1320,6 +1804,13 @@
       .forEach(id => $(id).addEventListener('change', renderDashboard));
     $('searchInput').addEventListener('input', renderDashboard);
     $('topNSlider').addEventListener('input', renderDashboard);
+    $('summaryWeekSelect').addEventListener('change', renderWeeklySummaryDashboard);
+    $('summaryProviderSearch').addEventListener('input', () => {
+      if (weeklySummaryData) renderWeeklySummaryTable(getSelectedSummaryWeekIndex());
+    });
+    $('summarySortSelect').addEventListener('change', () => {
+      if (weeklySummaryData) renderWeeklySummaryTable(getSelectedSummaryWeekIndex());
+    });
   </script>
 </body>
 </html>
