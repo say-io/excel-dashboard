@@ -857,23 +857,23 @@
           <div class="weekly-chart-container tall"><canvas id="weeklyScoreChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
-          <div class="chart-head"><h3>Trip volume score by week</h3></div>
-          <p class="weekly-chart-caption" id="volPointChartCaption">Average weekly score (0–5 scale)</p>
+          <div class="chart-head"><h3>Trip volume points by week</h3></div>
+          <p class="weekly-chart-caption" id="volPointChartCaption">Average weekly score (0–5 points)</p>
           <div class="weekly-chart-container"><canvas id="weeklyVolPointChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
-          <div class="chart-head"><h3>12 pings/hour score by week</h3></div>
-          <p class="weekly-chart-caption" id="pingPointChartCaption">Average weekly score (0–5 scale)</p>
+          <div class="chart-head"><h3>12 pings/hour points by week</h3></div>
+          <p class="weekly-chart-caption" id="pingPointChartCaption">Average weekly score (0–5 points)</p>
           <div class="weekly-chart-container"><canvas id="weeklyPingPointChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
-          <div class="chart-head"><h3>Trip compliance score by week</h3></div>
-          <p class="weekly-chart-caption" id="compPointChartCaption">Average weekly score (0–5 scale)</p>
+          <div class="chart-head"><h3>Trip compliance points by week</h3></div>
+          <p class="weekly-chart-caption" id="compPointChartCaption">Average weekly score (0–5 points)</p>
           <div class="weekly-chart-container"><canvas id="weeklyCompPointChart"></canvas></div>
         </div>
         <div class="card" style="margin-bottom:0;">
-          <div class="chart-head"><h3>Invalid / valid ID score by week</h3></div>
-          <p class="weekly-chart-caption" id="invPointChartCaption">Average weekly score (0–5 scale)</p>
+          <div class="chart-head"><h3>Invalid / valid ID points by week</h3></div>
+          <p class="weekly-chart-caption" id="invPointChartCaption">Average weekly score (0–5 points)</p>
           <div class="weekly-chart-container"><canvas id="weeklyInvPointChart"></canvas></div>
         </div>
       </section>
@@ -986,7 +986,7 @@
     let weeklySummarySort = { key: 'trips', direction: 'desc' };
     let weeklyPointsSort = { key: 'score', direction: 'desc' };
     let weeklySummaryWeekMode = 'separate';
-    let currentChartMode = 'numbers'; // 'numbers' or 'points'
+    let currentChartMode = 'numbers';
 
     let weeklyTripsChartInstance = null;
     let weeklyComplianceChartInstance = null;
@@ -1004,6 +1004,7 @@
     Chart.register({
       id: 'selectedWeekHighlight',
       beforeDatasetsDraw(chart, args, options) {
+        if (!options || options.disabled) return;
         if (!Number.isInteger(options.index) || options.index < 0) return;
         const xScale = chart.scales.x;
         const { top, bottom, left, right } = chart.chartArea;
@@ -1024,7 +1025,6 @@
       }
     });
 
-    // Upload wiring
     const dropzone = $('dropzone');
     const fileInput = $('fileInput');
     $('browseBtn').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
@@ -1051,7 +1051,6 @@
       if (file) handleFile(file);
     });
 
-    // Chart mode toggle
     function setChartMode(mode) {
       currentChartMode = mode;
       const isPoints = mode === 'points';
@@ -1065,7 +1064,7 @@
         ? 'Scorecard & Weighting Trends'
         : 'Operational Volume & Status';
       $('chartViewSubtitle').textContent = isPoints
-        ? 'Weekly average scores (0–5 scale) calculated from the uploaded Point Legend'
+        ? 'Weekly average points (0–5 points) calculated from the uploaded Point Legend'
         : 'Raw trip counts and vehicle ID totals by week';
       if (weeklySummaryData) {
         renderWeeklySummaryCharts(getSelectedSummaryWeek(), getSelectedSummaryProvider());
@@ -1221,7 +1220,6 @@
       return { count: parseSummaryNumber(value), reportedPercent: parseSummaryPercent(value) };
     }
 
-    // Parse threshold tier rules like "≤1% = 2.0 | ≤3% = 1.5 | >10% = 0.0" or "≥95% = 2.0 | <50% = 0.0"
     function parseTierRules(text) {
       if (!text) return [];
       const rules = [];
@@ -1253,7 +1251,6 @@
       return null;
     }
 
-    // Parse legend pills like "0: <100", "1: 100 - <500", "5: >=10,000", "1: 70-79.99%"
     function parsePillRules(cells) {
       const rules = [];
       for (const cell of cells) {
@@ -1295,7 +1292,6 @@
       return null;
     }
 
-    // Dynamically read Point Legend from Row 3–9 across sections
     function parseDynamicLegend(rows, sections, headerIndex) {
       const getBounds = type => {
         const idx = sections.findIndex(s => s.type === type);
@@ -1315,12 +1311,10 @@
       );
       const pillRow = legendRowIdx >= 0 ? legendRowIdx : 2;
 
-      // Table 1–3 point scale pills
       const tripVolumeRules = parsePillRules(getSlice('trips', pillRow));
       const tripCompRules = parsePillRules(getSlice('location', pillRow));
       const pingRules = parsePillRules(getSlice('pings', pillRow));
 
-      // Table 4 (Invalid Performance) multi-step rules
       const invBounds = getBounds('invalid');
       const invalidRules = {
         parsed: false,
@@ -1353,16 +1347,8 @@
           invalidRules.validPctRules.length > 0;
       }
 
-      // Table 5 (Weighted Score) weights
       const wtBounds = getBounds('weighted');
-      const weights = {
-        parsed: false,
-        vol: null,
-        pings: null,
-        invalid: null,
-        comp: null,
-        rawText: ''
-      };
+      const weights = { parsed: false, vol: null, pings: null, invalid: null, comp: null, rawText: '' };
       if (wtBounds) {
         const wtLines = [];
         for (let r = pillRow; r < headerIndex; r++) {
@@ -1394,12 +1380,8 @@
       const inv = invalid ?? 0;
       const cor = corrected ?? 0;
       const tot = v + inv;
-      if (tot === 0) {
-        return { point: invRules.step1BothZero, detail: `Both Valid & Invalid = 0 → ${invRules.step1BothZero.toFixed(1)}` };
-      }
-      if (v > 0 && inv === 0) {
-        return { point: invRules.step1DirectValid, detail: `Valid > 0 & Invalid = 0 → Direct ${invRules.step1DirectValid.toFixed(1)}` };
-      }
+      if (tot === 0) return { point: invRules.step1BothZero, detail: `Both Valid & Invalid = 0 → ${invRules.step1BothZero.toFixed(1)}` };
+      if (v > 0 && inv === 0) return { point: invRules.step1DirectValid, detail: `Valid > 0 & Invalid = 0 → Direct ${invRules.step1DirectValid.toFixed(1)}` };
       const invPct = inv / tot;
       const vp = v / tot;
       const corPct = inv > 0 ? cor / inv : 0;
@@ -1464,22 +1446,10 @@
           for (const { week, column } of weekColumns) {
             if (!provider.weeks.has(week)) {
               provider.weeks.set(week, {
-                week,
-                trips: null,
-                locationTrips: null,
-                locationReportedPercent: null,
-                locationPoint: null,
-                tripVolumePoint: null,
-                pingTrips: null,
-                pingReportedPercent: null,
-                pingPoint: null,
-                validVehicles: null,
-                invalidVehicles: null,
-                correctedVehicles: null,
-                invalidPerformancePoint: null,
-                score: null,
-                rank: null,
-                tooltips: {}
+                week, trips: null, locationTrips: null, locationReportedPercent: null, locationPoint: null,
+                tripVolumePoint: null, pingTrips: null, pingReportedPercent: null, pingPoint: null,
+                validVehicles: null, invalidVehicles: null, correctedVehicles: null,
+                invalidPerformancePoint: null, score: null, rank: null, tooltips: {}
               });
             }
             const metrics = provider.weeks.get(week);
@@ -1539,7 +1509,6 @@
       weeks.sort((a, b) => a - b);
       if (!weeks.length) return null;
 
-      // Apply dynamic legend calculations & build per-cell hover tooltips
       for (const provider of providerMap.values()) {
         for (const m of provider.weeks.values()) {
           const volPtCalc = legend.tripVolumeRules.length ? evalPillRules(m.trips, legend.tripVolumeRules) : null;
@@ -1593,7 +1562,6 @@
         }
       }
 
-      // Top 10 section
       const topTen = [];
       const topTenSection = sections.find(s => s.type === 'topTen');
       if (topTenSection) {
@@ -1615,8 +1583,7 @@
             const rank = parseSummaryNumber(row[columns.rank]);
             if (!name || rank === null) continue;
             topTen.push({
-              rank,
-              name,
+              rank, name,
               weeksInTopTen: columns.weeksInTopTen === undefined ? null : parseSummaryNumber(row[columns.weeksInTopTen]),
               avgRank: columns.avgRank === undefined ? null : parseSummaryNumber(row[columns.avgRank]),
               avgScore: columns.avgScore === undefined ? null : parseSummaryNumber(row[columns.avgScore]),
@@ -1629,8 +1596,7 @@
       const providers = [...providerMap.values()].map(provider => ({
         name: provider.name,
         weeks: weeks.map(week => provider.weeks.get(week) || {
-          week,
-          trips: null, locationTrips: null, locationReportedPercent: null, locationPoint: null,
+          week, trips: null, locationTrips: null, locationReportedPercent: null, locationPoint: null,
           tripVolumePoint: null, pingTrips: null, pingReportedPercent: null, pingPoint: null,
           validVehicles: null, invalidVehicles: null, correctedVehicles: null,
           invalidPerformancePoint: null, score: null, rank: null, tooltips: {}
@@ -1641,14 +1607,9 @@
 
     function destroyWeeklySummaryCharts() {
       [
-        weeklyTripsChartInstance,
-        weeklyComplianceChartInstance,
-        weeklyInvalidChartInstance,
-        weeklyScoreChartInstance,
-        weeklyVolPointChartInstance,
-        weeklyPingPointChartInstance,
-        weeklyCompPointChartInstance,
-        weeklyInvPointChartInstance
+        weeklyTripsChartInstance, weeklyComplianceChartInstance, weeklyInvalidChartInstance,
+        weeklyScoreChartInstance, weeklyVolPointChartInstance, weeklyPingPointChartInstance,
+        weeklyCompPointChartInstance, weeklyInvPointChartInstance
       ].forEach(c => { if (c) c.destroy(); });
       weeklyTripsChartInstance = null;
       weeklyComplianceChartInstance = null;
@@ -1683,19 +1644,11 @@
       };
       const singleTooltips = selectedWeeks.length === 1 ? (selectedWeeks[0].tooltips || {}) : {};
       return {
-        trips: sum('trips'),
-        locationTrips: sum('locationTrips'),
-        pingTrips: sum('pingTrips'),
-        validVehicles: sum('validVehicles'),
-        invalidVehicles: sum('invalidVehicles'),
-        correctedVehicles: sum('correctedVehicles'),
-        tripVolumePoint: average('tripVolumePoint'),
-        tripCompliancePoint: average('locationPoint'),
-        pingPoint: average('pingPoint'),
-        invalidPerformancePoint: average('invalidPerformancePoint'),
-        score: average('score'),
-        rank: average('rank'),
-        tooltips: singleTooltips
+        trips: sum('trips'), locationTrips: sum('locationTrips'), pingTrips: sum('pingTrips'),
+        validVehicles: sum('validVehicles'), invalidVehicles: sum('invalidVehicles'), correctedVehicles: sum('correctedVehicles'),
+        tripVolumePoint: average('tripVolumePoint'), tripCompliancePoint: average('locationPoint'),
+        pingPoint: average('pingPoint'), invalidPerformancePoint: average('invalidPerformancePoint'),
+        score: average('score'), rank: average('rank'), tooltips: singleTooltips
       };
     }
 
@@ -1717,25 +1670,17 @@
       const invalidVehicles = sum('invalidVehicles');
       const correctedVehicles = sum('correctedVehicles');
       return {
-        totalTrips,
-        locatedTrips,
-        missingLocationTrips: Math.max(0, totalTrips - locatedTrips),
+        totalTrips, locatedTrips, missingLocationTrips: Math.max(0, totalTrips - locatedTrips),
         locationRate: totalTrips > 0 ? locatedTrips / totalTrips : null,
-        pingTrips,
-        missedPingTrips: Math.max(0, totalTrips - pingTrips),
+        pingTrips, missedPingTrips: Math.max(0, totalTrips - pingTrips),
         pingRate: totalTrips > 0 ? pingTrips / totalTrips : null,
-        validVehicles: sum('validVehicles'),
-        invalidVehicles,
-        correctedVehicles,
+        validVehicles: sum('validVehicles'), invalidVehicles, correctedVehicles,
         activeProviders: providers.filter(p =>
           (selectedWeek === null ? p.weeks : p.weeks.filter(w => w.week === selectedWeek)).some(w => w.trips > 0)
         ).length,
-        avgVolPoint: average('tripVolumePoint'),
-        avgCompPoint: average('locationPoint'),
-        avgPingPoint: average('pingPoint'),
-        avgInvPoint: average('invalidPerformancePoint'),
-        avgScore: average('score'),
-        avgRank: average('rank')
+        avgVolPoint: average('tripVolumePoint'), avgCompPoint: average('locationPoint'),
+        avgPingPoint: average('pingPoint'), avgInvPoint: average('invalidPerformancePoint'),
+        avgScore: average('score'), avgRank: average('rank')
       };
     }
 
@@ -1824,7 +1769,7 @@
           maintainAspectRatio: false,
           interaction: { intersect: false, mode: 'index' },
           plugins: {
-            selectedWeekHighlight: { index: selectedIdx },
+            selectedWeekHighlight: { index: selectedIdx, disabled: false },
             legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: '#475569' } },
             tooltip: {
               callbacks: {
@@ -1838,12 +1783,8 @@
           },
           scales: {
             x: {
-              stacked: true,
-              grid: { display: false },
-              ticks: {
-                color: ctx => highlight[ctx.index] ? '#1d4ed8' : '#64748b',
-                font: ctx => ({ weight: highlight[ctx.index] ? '700' : '400' })
-              }
+              stacked: true, grid: { display: false },
+              ticks: { color: ctx => highlight[ctx.index] ? '#1d4ed8' : '#64748b', font: ctx => ({ weight: highlight[ctx.index] ? '700' : '400' }) }
             },
             y: { stacked: true, beginAtZero: true, ticks: { color: '#64748b' }, grid: { color: '#e2e8f0' } }
           }
@@ -1906,10 +1847,10 @@
               borderColor: color,
               backgroundColor: bgRgba,
               pointBackgroundColor: highlight.map(isSel => isSel ? '#f59e0b' : color),
-              pointBorderColor: highlight.map(isSel => isSel ? '#92400e' : '#ffffff'),
-              pointBorderWidth: highlight.map(isSel => isSel ? 3 : 1),
-              pointRadius: highlight.map(isSel => isSel ? 5 : 3.5),
-              pointHoverRadius: 6,
+              pointBorderColor: highlight.map(isSel => isSel ? '#78350f' : '#ffffff'),
+              pointBorderWidth: highlight.map(isSel => isSel ? 2.5 : 1.2),
+              pointRadius: highlight.map(isSel => isSel ? 6.5 : 3.5),
+              pointHoverRadius: 7,
               borderWidth: 2.2,
               tension: 0.3,
               spanGaps: true,
@@ -1921,7 +1862,7 @@
             maintainAspectRatio: false,
             interaction: { intersect: false, mode: 'index' },
             plugins: {
-              selectedWeekHighlight: { index: selectedIdx },
+              selectedWeekHighlight: { disabled: true },
               legend: { display: false },
               tooltip: {
                 callbacks: {
@@ -1930,8 +1871,14 @@
               }
             },
             scales: {
-              x: { grid: { display: false }, ticks: { color: '#64748b' } },
-              y: { min: 0, max: 5, ticks: { stepSize: 1, color: '#64748b' }, grid: { color: '#e2e8f0' } }
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: ctx => highlight[ctx.index] ? '#b45309' : '#64748b',
+                  font: ctx => ({ weight: highlight[ctx.index] ? '700' : '400' })
+                }
+              },
+              y: { min: 0, max: 6, ticks: { stepSize: 1, color: '#64748b' }, grid: { color: '#e2e8f0' } }
             }
           }
         });
@@ -1945,28 +1892,28 @@
         );
         weeklyVolPointChartInstance = makeLineChart(
           'weeklyVolPointChart',
-          'Trip volume score',
+          'Trip volume points',
           periodStats.map(w => w.avgVolPoint),
           '#0ea5e9',
           'rgba(14, 165, 233, 0.10)'
         );
         weeklyPingPointChartInstance = makeLineChart(
           'weeklyPingPointChart',
-          '12 pings/hr score',
+          '12 pings/hour points',
           periodStats.map(w => w.avgPingPoint),
           '#10b981',
           'rgba(16, 185, 129, 0.10)'
         );
         weeklyCompPointChartInstance = makeLineChart(
           'weeklyCompPointChart',
-          'Trip compliance score',
+          'Trip compliance points',
           periodStats.map(w => w.avgCompPoint),
           '#8b5cf6',
           'rgba(139, 92, 246, 0.10)'
         );
         weeklyInvPointChartInstance = makeLineChart(
           'weeklyInvPointChart',
-          'Invalid/valid ID score',
+          'Invalid / valid ID points',
           periodStats.map(w => w.avgInvPoint),
           '#f59e0b',
           'rgba(245, 158, 11, 0.10)'
@@ -1981,14 +1928,10 @@
         .filter(p => selectedProvider === null || p.name === selectedProvider);
       const rows = separateWeeks
         ? providerSource.flatMap(p => p.weeks.map(w => ({
-            name: p.name,
-            week: w.week,
-            ...aggregateProviderSummary(p, w.week)
+            name: p.name, week: w.week, ...aggregateProviderSummary(p, w.week)
           })))
         : providerSource.map(p => ({
-            name: p.name,
-            week: selectedWeek,
-            ...aggregateProviderSummary(p, selectedWeek)
+            name: p.name, week: selectedWeek, ...aggregateProviderSummary(p, selectedWeek)
           }));
       return { showWeekColumn, separateWeeks, rows };
     }
@@ -2060,7 +2003,6 @@
       const table = $('weeklyPointsTable');
       const tbody = table.querySelector('tbody');
 
-      // Only render tooltip when dynamic formula was actually parsed
       const formulaCell = (value, explanation, digits = 2) => {
         const display = value === null || !Number.isFinite(value) ? '—' : value.toFixed(digits);
         if (!explanation) return display;
@@ -2217,7 +2159,6 @@
       }
     }
 
-    // Generic table explorer helpers
     function detectTablesInSheet(aoa) {
       const blocks = [];
       let current = [];
@@ -2460,7 +2401,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Event bindings
     $('sheetSelect').addEventListener('change', e => loadSheet(e.target.value));
     $('tableSelect').addEventListener('change', e => { $('headerRowInput').value = 1; loadTable(Number(e.target.value)); });
     $('headerRowInput').addEventListener('change', () => loadTable(Number($('tableSelect').value)));
