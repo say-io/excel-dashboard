@@ -586,16 +586,6 @@
       align-items: end;
       gap: 10px;
     }
-    .scorecard-sort { width: 180px; flex: 0 0 180px; }
-    .scorecard-sort label {
-      display: block;
-      margin-bottom: 5px;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
     .weekly-kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(150px, 1fr));
@@ -654,19 +644,37 @@
       white-space: normal;
       vertical-align: bottom;
     }
+    .weekly-table th, .weekly-table td { text-align: center; }
     .weekly-table th:first-child, .weekly-table td:first-child,
     .top-ten-table th:nth-child(2), .top-ten-table td:nth-child(2) { text-align: left; }
-    .weekly-table th:not(:first-child), .top-ten-table th:nth-child(n+3) { text-align: right; }
-    .top-ten-table th:first-child, .top-ten-table td:first-child { text-align: center; }
+    .top-ten-table th:not(:nth-child(2)), .top-ten-table td:not(:nth-child(2)) { text-align: center; }
     .weekly-table td, .top-ten-table td {
       padding: 11px 13px;
       border-bottom: 1px solid #e8edf3;
       font-variant-numeric: tabular-nums;
     }
-    .weekly-table td:not(:first-child), .top-ten-table td:nth-child(n+3) { text-align: right; }
-    .weekly-table td:last-child, .top-ten-table td:first-child { text-align: center; }
-    .weekly-table th:last-child, .top-ten-table th:first-child { text-align: center; }
     .weekly-table, .top-ten-table { table-layout: auto; }
+    .table-sort-button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 0;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      font: inherit;
+      text-align: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+    }
+    .weekly-table th:first-child .table-sort-button { justify-content: flex-start; }
+    .table-sort-button:hover { color: var(--primary); }
+    .table-sort-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .table-sort-indicator { color: var(--primary); font-size: 0.75rem; }
     .weekly-table tbody tr:nth-child(even), .top-ten-table tbody tr:nth-child(even) { background: #f8fafc; }
     .weekly-table tbody tr:hover, .top-ten-table tbody tr:hover { background: #edf5ff; }
     .weekly-table td:first-child, .top-ten-table td:nth-child(2) {
@@ -722,7 +730,6 @@
       .weekly-heading { align-items: stretch; }
       .weekly-heading h2 { font-size: 1.2rem; }
       .weekly-filters { grid-template-columns: 1fr; }
-      .scorecard-sort { width: 100%; flex-basis: 100%; }
       .weekly-chart-container { height: 250px; }
     }
   </style>
@@ -993,30 +1000,23 @@
             <h3 id="summaryScorecardTitle">Weekly provider scorecard</h3>
             <p class="weekly-chart-caption" style="margin:4px 0 0;">Provider-level trip, compliance, correction, and weighted-ranking details.</p>
           </div>
-          <div class="scorecard-sort">
-            <label for="summarySortSelect">Score order</label>
-            <select id="summarySortSelect">
-              <option value="low">Lowest score first</option>
-              <option value="high">Highest score first</option>
-            </select>
-          </div>
           <span id="summaryTableInfo" style="font-size:0.82rem;color:var(--muted);"></span>
         </div>
         <div class="table-wrap weekly-table-wrap">
           <table id="weeklySummaryTable" class="weekly-table">
             <thead>
               <tr>
-                <th>Service provider</th>
-                <th>Trips</th>
-                <th>Trips with at least 1 ping</th>
-                <th>Trips with 0 pings</th>
-                <th>Trips with 12+ pings per hour</th>
-                <th>Trips with under 12 pings per hour</th>
-                <th>Valid IDs</th>
-                <th>Invalid IDs</th>
-                <th>Corrected IDs</th>
-                <th>Weighted score</th>
-                <th>Rank</th>
+                <th><button type="button" class="table-sort-button" data-sort-key="name">Service provider<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="trips">Trips<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="locationTrips">Trips with at least 1 ping<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="missingLocationTrips">Trips with 0 pings<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="pingTrips">Trips with 12+ pings per hour<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="missedPings">Trips with under 12 pings per hour<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="validVehicles">Valid IDs<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="invalidVehicles">Invalid IDs<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="correctedVehicles">Corrected IDs<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="score">Weighted score<span class="table-sort-indicator"></span></button></th>
+                <th><button type="button" class="table-sort-button" data-sort-key="rank">Rank<span class="table-sort-indicator"></span></button></th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -1072,6 +1072,7 @@
     let tableRenderToken = 0;
     let isUploading = false;
     let weeklySummaryData = null;
+    let weeklySummarySort = { key: 'score', direction: 'desc' };
     let weeklyTripsChartInstance = null;
     let weeklyComplianceChartInstance = null;
     let weeklyInvalidChartInstance = null;
@@ -1521,7 +1522,7 @@
         : provider.weeks.filter(week => week.week === selectedWeek);
       const sum = key => selectedWeeks.reduce((total, week) => total + (week[key] ?? 0), 0);
       const average = key => {
-        const values = selectedWeeks.filter(week => week.trips > 0 && week[key] !== null)
+        const values = selectedWeeks.filter(week => week[key] !== null && Number.isFinite(week[key]))
           .map(week => week[key]);
         return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
       };
@@ -1547,8 +1548,13 @@
           ? provider.weeks.filter(week => week.trips > 0)
           : provider.weeks.filter(week => week.week === selectedWeek && week.trips > 0)
       );
-      const average = key => {
-        const values = activeWeeks.map(week => week[key])
+      const selectedWeeks = providers.flatMap(provider =>
+        selectedWeek === null
+          ? provider.weeks
+          : provider.weeks.filter(week => week.week === selectedWeek)
+      );
+      const average = (key, sourceWeeks = activeWeeks) => {
+        const values = sourceWeeks.map(week => week[key])
           .filter(value => value !== null && Number.isFinite(value));
         return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
       };
@@ -1574,8 +1580,8 @@
           (selectedWeek === null ? provider.weeks : provider.weeks.filter(week => week.week === selectedWeek))
             .some(week => week.trips > 0)
         ).length,
-        avgScore: average('score'),
-        avgRank: average('rank')
+        avgScore: average('score', selectedWeeks),
+        avgRank: average('rank', selectedWeeks)
       };
     }
 
@@ -1766,15 +1772,27 @@
     }
 
     function renderWeeklySummaryTable(selectedWeek, selectedProvider) {
-      const sortLowFirst = $('summarySortSelect').value === 'low';
       const providers = weeklySummaryData.providers
         .filter(provider => selectedProvider === null || provider.name === selectedProvider)
-        .map(provider => ({ name: provider.name, ...aggregateProviderSummary(provider, selectedWeek) }))
+        .map(provider => {
+          const summary = aggregateProviderSummary(provider, selectedWeek);
+          return {
+            name: provider.name,
+            ...summary,
+            missingLocationTrips: Math.max(0, summary.trips - summary.locationTrips),
+            missedPings: Math.max(0, summary.trips - summary.pingTrips)
+          };
+        })
         .sort((a, b) => {
-          if (a.score === null && b.score !== null) return 1;
-          if (b.score === null && a.score !== null) return -1;
-          const scoreOrder = (a.score ?? 0) - (b.score ?? 0);
-          return (sortLowFirst ? scoreOrder : -scoreOrder) || b.trips - a.trips;
+          const left = a[weeklySummarySort.key];
+          const right = b[weeklySummarySort.key];
+          if (left === null || left === undefined) return right === null || right === undefined ? a.name.localeCompare(b.name) : 1;
+          if (right === null || right === undefined) return -1;
+          const comparison = weeklySummarySort.key === 'name'
+            ? String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' })
+            : left - right;
+          if (comparison === 0) return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+          return weeklySummarySort.direction === 'desc' ? -comparison : comparison;
         });
       const visible = providers;
       const tbody = $('weeklySummaryTable').querySelector('tbody');
@@ -1782,6 +1800,19 @@
       $('summaryTableInfo').textContent = selectedProvider
         ? `${providers.length} selected provider`
         : `Showing all ${visible.length} providers`;
+      $('weeklySummaryTable').querySelectorAll('thead th').forEach(th => {
+        const button = th.querySelector('[data-sort-key]');
+        if (!button) return;
+        const key = button.dataset.sortKey;
+        const active = key === weeklySummarySort.key;
+        th.setAttribute('aria-sort', active
+          ? (weeklySummarySort.direction === 'desc' ? 'descending' : 'ascending')
+          : 'none');
+        button.querySelector('.table-sort-indicator').textContent = active
+          ? (weeklySummarySort.direction === 'desc' ? '▼' : '▲')
+          : '↕';
+        button.setAttribute('aria-label', `${button.textContent.replace(/[▼▲↕]/g, '').trim()}, sort ${active && weeklySummarySort.direction === 'desc' ? 'ascending' : 'descending'}`);
+      });
       if (!visible.length) {
         tbody.innerHTML = '<tr><td class="weekly-empty" colspan="11">No providers match this selection.</td></tr>';
         return;
@@ -1790,17 +1821,15 @@
       tbody.innerHTML = visible.map(provider => {
         const scoreClass = provider.score === null ? '' :
           (provider.score >= 4 ? 'strong' : (provider.score >= 2.5 ? 'steady' : 'attention'));
-        const missingLocation = Math.max(0, provider.trips - provider.locationTrips);
-        const missedPings = Math.max(0, provider.trips - provider.pingTrips);
         const score = provider.score === null ? '—' : provider.score.toFixed(2);
         const rank = provider.rank === null ? '—' : (selectedWeek === null ? provider.rank.toFixed(1) : Math.round(provider.rank));
         return `<tr>
           <td>${escapeHtml(provider.name)}</td>
           <td>${Math.round(provider.trips).toLocaleString()}</td>
           <td>${Math.round(provider.locationTrips).toLocaleString()}</td>
-          <td>${Math.round(missingLocation).toLocaleString()}</td>
+          <td>${Math.round(provider.missingLocationTrips).toLocaleString()}</td>
           <td>${Math.round(provider.pingTrips).toLocaleString()}</td>
-          <td>${Math.round(missedPings).toLocaleString()}</td>
+          <td>${Math.round(provider.missedPings).toLocaleString()}</td>
           <td>${Math.round(provider.validVehicles).toLocaleString()}</td>
           <td>${Math.round(provider.invalidVehicles).toLocaleString()}</td>
           <td>${Math.round(provider.correctedVehicles).toLocaleString()}</td>
@@ -1905,7 +1934,7 @@
               .join('');
           $('summaryWeekSelect').value = 'all';
           $('summaryProviderSearch').value = '';
-          $('summarySortSelect').value = 'low';
+          weeklySummarySort = { key: 'score', direction: 'desc' };
           $('weeklySummaryDashboard').classList.remove('hidden');
           renderWeeklySummaryDashboard();
         } else {
@@ -2301,8 +2330,15 @@
     $('topNSlider').addEventListener('input', renderDashboard);
     $('summaryWeekSelect').addEventListener('change', renderWeeklySummaryDashboard);
     $('summaryProviderSearch').addEventListener('input', renderWeeklySummaryDashboard);
-    $('summarySortSelect').addEventListener('change', () => {
-      if (weeklySummaryData) renderWeeklySummaryTable(getSelectedSummaryWeek(), getSelectedSummaryProvider());
+    $('weeklySummaryTable').querySelector('thead').addEventListener('click', event => {
+      const button = event.target.closest('[data-sort-key]');
+      if (!button || !weeklySummaryData) return;
+      const key = button.dataset.sortKey;
+      weeklySummarySort = {
+        key,
+        direction: weeklySummarySort.key === key && weeklySummarySort.direction === 'desc' ? 'asc' : 'desc'
+      };
+      renderWeeklySummaryTable(getSelectedSummaryWeek(), getSelectedSummaryProvider());
     });
   </script>
 </body>
