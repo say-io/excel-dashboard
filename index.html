@@ -1,17 +1,4 @@
-I've added a dedicated Sales Invoice Dashboard (#salesInvoiceDashboard) to your index.html that replicates the full logic of your BuildSalesDashboard() VBA macro without modifying a single line of your existing Weekly Provider Summary or generic table-explorer dashboards.
-What Was Added (No Changes to Previous Report Code)
- * Automatic Detection in the Background Worker: If the uploaded workbook contains a sheet with the headers Invoice Date, Item Taxable Value, Breakdown, and Item Description (with optional Customer Billing Name and Is this document cancelled?), the dashboard automatically routes it to the new Sales Invoice view.
- * Exact VBA Logic Replicated:
-   * Skips rows where Is this document cancelled? starts with Y (case-insensitive).
-   * Parses text dates as dd/mm/yy regardless of browser locale, plus Excel serial dates.
-   * Formats currency amounts using the Indian numbering system (##,##,##,##0.00).
-   * Computes MoM variances, percentage changes, StatusOf trend badges (Growing, Slight Up, New, Flat, Slight Down, Declining, Dropped), and Top 10 rankings.
- * Detailed Views Included:
-   * KPIs: Total Sales, Latest Month Sales, Change vs. Previous Month, Product Sales.
-   * Charts: Stacked Monthly Sales by Breakdown, Sales Split Doughnut, and an Overall MoM Trend Line chart.
-   * Top 10 Tables: Top 10 Product Items & Top 10 Customers (with share & latest MoM change).
-   * Detailed Tables: Breakdown-wise Monthly Sales Matrix, Overall MoM Comparison, Per-Breakdown MoM Comparison tables, Product – Item Description Month-Wise & MoM Trend Overview (with inline arrow + % in each month cell and color-coded trend badges), and the Latest Month Trend Overview Summary.
-Updated index.html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
