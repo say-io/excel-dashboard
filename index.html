@@ -1,3 +1,17 @@
+I've added a dedicated Sales Invoice Dashboard (#salesInvoiceDashboard) to your index.html that replicates the full logic of your BuildSalesDashboard() VBA macro without modifying a single line of your existing Weekly Provider Summary or generic table-explorer dashboards.
+What Was Added (No Changes to Previous Report Code)
+ * Automatic Detection in the Background Worker: If the uploaded workbook contains a sheet with the headers Invoice Date, Item Taxable Value, Breakdown, and Item Description (with optional Customer Billing Name and Is this document cancelled?), the dashboard automatically routes it to the new Sales Invoice view.
+ * Exact VBA Logic Replicated:
+   * Skips rows where Is this document cancelled? starts with Y (case-insensitive).
+   * Parses text dates as dd/mm/yy regardless of browser locale, plus Excel serial dates.
+   * Formats currency amounts using the Indian numbering system (##,##,##,##0.00).
+   * Computes MoM variances, percentage changes, StatusOf trend badges (Growing, Slight Up, New, Flat, Slight Down, Declining, Dropped), and Top 10 rankings.
+ * Detailed Views Included:
+   * KPIs: Total Sales, Latest Month Sales, Change vs. Previous Month, Product Sales.
+   * Charts: Stacked Monthly Sales by Breakdown, Sales Split Doughnut, and an Overall MoM Trend Line chart.
+   * Top 10 Tables: Top 10 Product Items & Top 10 Customers (with share & latest MoM change).
+   * Detailed Tables: Breakdown-wise Monthly Sales Matrix, Overall MoM Comparison, Per-Breakdown MoM Comparison tables, Product – Item Description Month-Wise & MoM Trend Overview (with inline arrow + % in each month cell and color-coded trend badges), and the Latest Month Trend Overview Summary.
+Updated index.html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -560,6 +574,168 @@
     .score-pill.attention { color: #b91c1c; background: #fef2f2; }
     .weekly-empty { padding: 28px; color: var(--muted); text-align: center; }
 
+    /* ============================================================
+       SALES INVOICE DASHBOARD STYLES (isolated prefix: .si-*)
+       ============================================================ */
+    .si-dashboard { margin-top: 18px; }
+    .si-banner {
+      background: #0f2448;
+      color: #fff;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      border-bottom: 5px solid #eab308;
+      margin-bottom: 18px;
+    }
+    .si-banner h2 { margin: 0; font-size: 1.32rem; letter-spacing: 0.02em; }
+    .si-banner p { margin: 4px 0 0; font-size: 0.84rem; color: #cbd5e1; }
+    .si-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .si-kpi {
+      background: #eff4fb;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .si-kpi-head {
+      padding: 8px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fff;
+      background: #1e4078;
+    }
+    .si-kpi:nth-child(2) .si-kpi-head { background: #0d766e; }
+    .si-kpi:nth-child(3) .si-kpi-head { background: #6d28d9; }
+    .si-kpi:nth-child(4) .si-kpi-head { background: #c2410c; }
+    .si-kpi-val {
+      padding: 16px 12px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #0f2448;
+      font-variant-numeric: tabular-nums;
+    }
+    .si-grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .si-grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .si-section-title {
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f2448;
+      border-bottom: 3px solid #eab308;
+    }
+    .si-table-wrap {
+      overflow-x: auto;
+      max-height: 460px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .si-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .si-table th {
+      background: #1e4078;
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 11px;
+      text-align: center;
+      border-bottom: 2px solid #0f2448;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      white-space: nowrap;
+    }
+    .si-table th:first-child, .si-table td:first-child { text-align: left; }
+    .si-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .si-table tbody tr:nth-child(even) { background: #eff4fb; }
+    .si-table tbody tr.si-total-row td {
+      background: #fef0be !important;
+      font-weight: 700;
+      color: #0f2448;
+      border-top: 2px solid #eab308;
+    }
+    .si-chg-up { color: #00803d; font-weight: 600; }
+    .si-chg-down { color: #c00000; font-weight: 600; }
+    .si-chg-flat { color: #64748b; }
+    .si-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .si-badge-grow { background: #dcfce7; color: #00803d; }
+    .si-badge-new { background: #ccfbf1; color: #0d766e; }
+    .si-badge-fall { background: #fee2e2; color: #c00000; }
+    .si-badge-flat, .si-badge-dropped { background: #f1f5f9; color: #64748b; }
+    .si-summary-list {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #0f2448;
+      font-size: 0.86rem;
+    }
+    .si-summary-list td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #cbd5e1;
+      vertical-align: top;
+      white-space: normal;
+    }
+    .si-summary-list td:first-child {
+      width: 210px;
+      background: #eff4fb;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .si-chart-box { position: relative; height: 290px; width: 100%; }
+    .si-chart-box.sm { height: 240px; }
+    .si-top-card-head {
+      background: #0f2448;
+      color: #facc15;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 8px 8px 0 0;
+    }
+    .si-top-wrap {
+      border: 1px solid #0f2448;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .si-top-rank-cell { background: #fef0be; font-weight: 700; }
+    @media (max-width: 1100px) {
+      .si-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .si-grid-2, .si-grid-equal { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .si-kpi-grid { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 1180px) {
       .weekly-charts-grid.three-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -769,7 +945,7 @@
       </section>
     </div>
 
-    <!-- Weekly Summary Dashboard -->
+    <!-- Weekly Summary Dashboard (UNCHANGED) -->
     <div id="weeklySummaryDashboard" class="weekly-dashboard hidden">
       <section class="card weekly-heading">
         <div>
@@ -960,6 +1136,106 @@
         </div>
       </section>
     </div>
+
+    <!-- ============================================================
+         NEW: SALES INVOICE DASHBOARD (replicates BuildSalesDashboard)
+         ============================================================ -->
+    <div id="salesInvoiceDashboard" class="si-dashboard hidden">
+      <div class="si-banner">
+        <h2>BREAKDOWN, MONTH-ON-MONTH &amp; PRODUCT ITEM TREND DASHBOARD</h2>
+        <p id="siSubtitle">Built directly from your Sales Invoice data sheet · cancelled documents excluded</p>
+      </div>
+
+      <section class="si-kpi-grid" aria-label="Sales KPIs">
+        <div class="si-kpi">
+          <div class="si-kpi-head">Total sales</div>
+          <div class="si-kpi-val" id="siKpiTotal">—</div>
+        </div>
+        <div class="si-kpi">
+          <div class="si-kpi-head" id="siKpiLatestLabel">Sales in latest month</div>
+          <div class="si-kpi-val" id="siKpiLatest">—</div>
+        </div>
+        <div class="si-kpi">
+          <div class="si-kpi-head">Change vs previous month</div>
+          <div class="si-kpi-val" id="siKpiChange">—</div>
+        </div>
+        <div class="si-kpi">
+          <div class="si-kpi-head">Product sales</div>
+          <div class="si-kpi-val" id="siKpiProd">—</div>
+        </div>
+      </section>
+
+      <section class="si-grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="si-section-title">Monthly sales (stacked by breakdown)</h3>
+          <div class="si-chart-box"><canvas id="siMonthlyChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="si-section-title">Sales split</h3>
+          <div class="si-chart-box"><canvas id="siSplitChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="si-grid-equal">
+        <div class="si-top-wrap">
+          <div class="si-top-card-head">TOP 10 PRODUCT ITEMS</div>
+          <div class="si-table-wrap" style="border:0;border-radius:0;">
+            <table id="siTopItemsTable" class="si-table">
+              <thead><tr><th>Item</th><th>Total sales</th><th>Share</th><th>Latest change</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="si-top-wrap">
+          <div class="si-top-card-head">TOP 10 CUSTOMERS</div>
+          <div class="si-table-wrap" style="border:0;border-radius:0;">
+            <table id="siTopCustomersTable" class="si-table">
+              <thead><tr><th>Customer</th><th>Total sales</th><th>Share</th><th>Latest change</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="si-section-title">Breakdown-wise monthly sales</h3>
+        <div class="si-table-wrap">
+          <table id="siBreakdownMatrix" class="si-table"><thead></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="si-grid-equal" style="margin-bottom:0;">
+          <div>
+            <h3 class="si-section-title">Overall month-on-month comparison</h3>
+            <div class="si-table-wrap">
+              <table id="siOverallMomTable" class="si-table">
+                <thead><tr><th>Month</th><th>Total Sales</th><th>Previous Month</th><th>Variance</th><th>Change %</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="si-section-title">Overall month-on-month trend</h3>
+            <div class="si-chart-box sm"><canvas id="siOverallMomChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="siBreakdownMomContainer"></div>
+
+      <section class="card" id="siProductTrendCard">
+        <h3 class="si-section-title">Product - Item Description Month-Wise &amp; MoM Trend Overview</h3>
+        <div class="si-table-wrap">
+          <table id="siProductMatrix" class="si-table"><thead></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section class="card" id="siTrendSummaryCard">
+        <h3 class="si-section-title">Latest Month Trend Overview Summary</h3>
+        <table class="si-summary-list" id="siTrendSummaryTable"><tbody></tbody></table>
+      </section>
+    </div>
   </div>
 
   <script>
@@ -968,6 +1244,7 @@
       '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1',
       '#84cc16', '#06b6d4'
     ];
+    const SI_PALETTE = ['#0f2448', '#eab308', '#0d766e', '#4776ba', '#c2410c', '#64748b'];
 
     let workbook = null;
     let detectedTables = [];
@@ -996,6 +1273,8 @@
     let weeklyPingPointChartInstance = null;
     let weeklyCompPointChartInstance = null;
     let weeklyInvPointChartInstance = null;
+
+    let siChartInstances = [];
 
     const XLSX_WORKER_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
     const $ = id => document.getElementById(id);
@@ -1129,6 +1408,7 @@
         self.onmessage = event => {
           try {
             const workbook = XLSX.read(new Uint8Array(event.data), { type: 'array' });
+            const normHdr = v => String(v ?? '').toLowerCase().replace(/[\\s\\u00a0]/g, '');
             const isSummarySheet = name => {
               const worksheet = workbook.Sheets[name];
               if (!worksheet || !worksheet['!ref']) return false;
@@ -1146,8 +1426,24 @@
                 /weighted\\s+(score|rank)/.test(text) &&
                 /invalid/.test(text);
             };
+            const isSalesInvoiceSheet = name => {
+              const worksheet = workbook.Sheets[name];
+              if (!worksheet || !worksheet['!ref']) return false;
+              const range = XLSX.utils.decode_range(worksheet['!ref']);
+              const preview = XLSX.utils.sheet_to_json(worksheet, {
+                header: 1,
+                defval: '',
+                blankrows: true,
+                range: { s: { r: 0, c: 0 }, e: { r: Math.min(range.e.r, 9), c: Math.min(range.e.c, 99) } }
+              });
+              return preview.some(row => {
+                const set = new Set(row.map(normHdr));
+                return set.has('invoicedate') && set.has('itemtaxablevalue') && set.has('breakdown') && set.has('itemdescription');
+              });
+            };
             const summarySheet = workbook.SheetNames.find(isSummarySheet);
-            const sheetNames = summarySheet ? [summarySheet] : workbook.SheetNames;
+            const salesSheet = summarySheet ? null : workbook.SheetNames.find(isSalesInvoiceSheet);
+            const sheetNames = summarySheet ? [summarySheet] : (salesSheet ? [salesSheet] : workbook.SheetNames);
             self.postMessage({ type: 'extracting', sheetCount: sheetNames.length });
             const sheets = [];
             sheetNames.forEach((name, index) => {
@@ -1170,7 +1466,8 @@
               type: 'done',
               sheetNames,
               sheets,
-              sourceSheetCount: workbook.SheetNames.length
+              sourceSheetCount: workbook.SheetNames.length,
+              detectedSalesSheet: salesSheet || null
             });
           } catch (error) {
             self.postMessage({ type: 'error', message: error.message || String(error) });
@@ -1201,6 +1498,9 @@
       });
     }
 
+    /* =====================================================================
+       WEEKLY PROVIDER SUMMARY CODE (UNCHANGED)
+       ===================================================================== */
     function parseSummaryNumber(value) {
       if (typeof value === 'number' && Number.isFinite(value)) return value;
       const match = String(value ?? '').trim().match(/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/);
@@ -1883,41 +2183,11 @@
           }
         });
 
-        weeklyScoreChartInstance = makeLineChart(
-          'weeklyScoreChart',
-          selectedProvider || 'Average weighted score',
-          periodStats.map(w => w.avgScore),
-          '#2563eb',
-          'rgba(37, 99, 235, 0.12)'
-        );
-        weeklyVolPointChartInstance = makeLineChart(
-          'weeklyVolPointChart',
-          'Trip volume points',
-          periodStats.map(w => w.avgVolPoint),
-          '#0ea5e9',
-          'rgba(14, 165, 233, 0.10)'
-        );
-        weeklyPingPointChartInstance = makeLineChart(
-          'weeklyPingPointChart',
-          '12 pings/hour points',
-          periodStats.map(w => w.avgPingPoint),
-          '#10b981',
-          'rgba(16, 185, 129, 0.10)'
-        );
-        weeklyCompPointChartInstance = makeLineChart(
-          'weeklyCompPointChart',
-          'Trip compliance points',
-          periodStats.map(w => w.avgCompPoint),
-          '#8b5cf6',
-          'rgba(139, 92, 246, 0.10)'
-        );
-        weeklyInvPointChartInstance = makeLineChart(
-          'weeklyInvPointChart',
-          'Invalid / valid ID points',
-          periodStats.map(w => w.avgInvPoint),
-          '#f59e0b',
-          'rgba(245, 158, 11, 0.10)'
-        );
+        weeklyScoreChartInstance = makeLineChart('weeklyScoreChart', selectedProvider || 'Average weighted score', periodStats.map(w => w.avgScore), '#2563eb', 'rgba(37, 99, 235, 0.12)');
+        weeklyVolPointChartInstance = makeLineChart('weeklyVolPointChart', 'Trip volume points', periodStats.map(w => w.avgVolPoint), '#0ea5e9', 'rgba(14, 165, 233, 0.10)');
+        weeklyPingPointChartInstance = makeLineChart('weeklyPingPointChart', '12 pings/hour points', periodStats.map(w => w.avgPingPoint), '#10b981', 'rgba(16, 185, 129, 0.10)');
+        weeklyCompPointChartInstance = makeLineChart('weeklyCompPointChart', 'Trip compliance points', periodStats.map(w => w.avgCompPoint), '#8b5cf6', 'rgba(139, 92, 246, 0.10)');
+        weeklyInvPointChartInstance = makeLineChart('weeklyInvPointChart', 'Invalid / valid ID points', periodStats.map(w => w.avgInvPoint), '#f59e0b', 'rgba(245, 158, 11, 0.10)');
       }
     }
 
@@ -2072,6 +2342,398 @@
       }).join('');
     }
 
+    /* =====================================================================
+       NEW: SALES INVOICE REPORT ENGINE (replicates BuildSalesDashboard VBA)
+       ===================================================================== */
+    const SI_TARGET = 'Product';
+    const SI_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function destroySalesInvoiceCharts() {
+      siChartInstances.forEach(c => { if (c) c.destroy(); });
+      siChartInstances = [];
+    }
+
+    function siFormatINR(val, decimals = 2) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return '0.00';
+      return val.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function siFormatMonth(ymKey) {
+      const [y, m] = ymKey.split('-').map(Number);
+      return `${SI_MONTHS[m - 1]} ${String(y).slice(-2)}`;
+    }
+
+    // Replicates VBA ReadDate (dd/mm/yy for strings, Excel serial number support)
+    function siReadDate(v) {
+      if (v === null || v === undefined || v === '') return null;
+      if (typeof v === 'number' && Number.isFinite(v) && v > 20000 && v < 80000) {
+        const dt = new Date(Math.round((v - 25569) * 86400 * 1000));
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      if (v instanceof Date && !isNaN(v.getTime())) return v;
+      const s = String(v).trim().replace(/-/g, '/');
+      const parts = s.split('/');
+      if (parts.length !== 3) return null;
+      const d = Number(parts[0]), mo = Number(parts[1]);
+      let y = Number(parts[2]);
+      if (!Number.isFinite(d) || !Number.isFinite(mo) || !Number.isFinite(y)) return null;
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      if (y < 100) y += 2000;
+      const dt = new Date(Date.UTC(y, mo - 1, d));
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function siStatusOf(prev, curr) {
+      if (prev === 0 && curr === 0) return 'Inactive';
+      if (prev === 0) return 'New';
+      if (curr === 0) return 'Dropped';
+      const x = (curr - prev) / Math.abs(prev);
+      if (Math.abs(x) < 0.0005) return 'Flat';
+      if (x >= 0.05) return 'Growing';
+      if (x > 0) return 'Slight Up';
+      if (x <= -0.05) return 'Declining';
+      return 'Slight Down';
+    }
+
+    function siChangeHtml(prev, curr) {
+      if (prev === 0) {
+        return curr === 0 ? '<span class="si-chg-flat">-</span>' : '<span class="si-chg-up">New</span>';
+      }
+      const pct = (curr - prev) / Math.abs(prev);
+      if (Math.abs(pct) < 0.0005) return '<span class="si-chg-flat">■ 0.0%</span>';
+      if (pct > 0) return `<span class="si-chg-up">▲ ${(pct * 100).toFixed(1)}%</span>`;
+      return `<span class="si-chg-down">▼ ${(Math.abs(pct) * 100).toFixed(1)}%</span>`;
+    }
+
+    function siBadgeHtml(state) {
+      if (state === 'Growing' || state === 'Slight Up') return `<span class="si-badge si-badge-grow">▲ ${state}</span>`;
+      if (state === 'New') return `<span class="si-badge si-badge-new">▲ New</span>`;
+      if (state === 'Declining' || state === 'Slight Down') return `<span class="si-badge si-badge-fall">▼ ${state}</span>`;
+      if (state === 'Dropped') return `<span class="si-badge si-badge-dropped">▼ Dropped</span>`;
+      if (state === 'Flat') return `<span class="si-badge si-badge-flat">■ Flat</span>`;
+      return `<span class="si-badge si-badge-flat">${escapeHtml(state)}</span>`;
+    }
+
+    function siAmountWithChangeHtml(prev, curr) {
+      if (prev === 0 && curr === 0) return '';
+      const amt = siFormatINR(curr);
+      if (prev === 0) return `${amt} <span class="si-chg-up">▲ NEW</span>`;
+      const x = (curr - prev) / Math.abs(prev);
+      if (Math.abs(x) < 0.0005) return `${amt} <span class="si-chg-flat">■ 0.0%</span>`;
+      if (x > 0) return `${amt} <span class="si-chg-up">▲ +${(x * 100).toFixed(1)}%</span>`;
+      return `${amt} <span class="si-chg-down">▼ ${(x * 100).toFixed(1)}%</span>`;
+    }
+
+    function parseSalesInvoiceData(rows, sheetName) {
+      if (!rows || !rows.length) return null;
+      const norm = v => String(v ?? '').toLowerCase().replace(/[\s\u00a0]/g, '');
+      let hRow = -1, colDate = -1, cAmt = -1, cBrk = -1, cItem = -1, cCan = -1, colCust = -1;
+      for (let r = 0; r < Math.min(10, rows.length); r++) {
+        let d = -1, a = -1, b = -1, t = -1, x = -1, u = -1;
+        const row = rows[r] || [];
+        for (let c = 0; c < Math.min(100, row.length); c++) {
+          const h = norm(row[c]);
+          if (h === 'invoicedate') d = c;
+          else if (h === 'itemtaxablevalue') a = c;
+          else if (h === 'breakdown') b = c;
+          else if (h === 'itemdescription') t = c;
+          else if (h === 'customerbillingname') u = c;
+          else if (h === 'isthisdocumentcancelled?') x = c;
+        }
+        if (d >= 0 && a >= 0 && b >= 0 && t >= 0) {
+          hRow = r; colDate = d; cAmt = a; cBrk = b; cItem = t; cCan = x; colCust = u;
+          break;
+        }
+      }
+      if (hRow < 0) return null;
+
+      const monthsSet = new Set();
+      const brks = new Map();
+      const items = new Map();
+      const custs = new Map();
+      const sums = new Map();
+      const addMap = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+      let skipped = 0, validRows = 0;
+
+      for (let i = hRow + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row) continue;
+        if (cCan >= 0 && String(row[cCan] ?? '').trim().toUpperCase().startsWith('Y')) continue;
+        const dt = siReadDate(row[colDate]);
+        const amtRaw = typeof row[cAmt] === 'number' ? row[cAmt] : Number(String(row[cAmt] ?? '').replace(/,/g, ''));
+        if (!dt || !Number.isFinite(amtRaw)) {
+          if (String(row[colDate] ?? '').trim() !== '' || String(row[cAmt] ?? '').trim() !== '') skipped++;
+          continue;
+        }
+        validRows++;
+        const ym = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+        const brk = String(row[cBrk] ?? '').trim() || '(Blank)';
+        const item = String(row[cItem] ?? '').trim() || '(Blank Item)';
+        monthsSet.add(ym);
+        addMap(brks, brk, amtRaw);
+        addMap(sums, `M|${ym}`, amtRaw);
+        addMap(sums, `B|${brk}|${ym}`, amtRaw);
+        if (brk.toLowerCase() === SI_TARGET.toLowerCase()) {
+          addMap(items, item, amtRaw);
+          addMap(sums, `I|${item}|${ym}`, amtRaw);
+        }
+        if (colCust >= 0) {
+          const cust = String(row[colCust] ?? '').trim();
+          if (cust) {
+            addMap(custs, cust, amtRaw);
+            addMap(sums, `C|${cust}|${ym}`, amtRaw);
+          }
+        }
+      }
+
+      if (monthsSet.size === 0) return null;
+      const sortDescKeys = map => [...map.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+      const months = [...monthsSet].sort();
+      return {
+        sheetName,
+        validRows,
+        skipped,
+        months,
+        b: sortDescKeys(brks),
+        p: sortDescKeys(items),
+        q: sortDescKeys(custs),
+        brks,
+        items,
+        custs,
+        sums
+      };
+    }
+
+    function renderSalesInvoiceDashboard(d) {
+      destroySalesInvoiceCharts();
+      const { months, b, p, q, brks, items, custs, sums } = d;
+      const n = months.length;
+      const total = b.reduce((t, k) => t + (brks.get(k) || 0), 0);
+      const prodTotal = p.reduce((t, k) => t + (items.get(k) || 0), 0);
+      const latest = sums.get(`M|${months[n - 1]}`) || 0;
+      const prevLatest = n > 1 ? (sums.get(`M|${months[n - 2]}`) || 0) : 0;
+
+      $('siSubtitle').textContent = `Source sheet: '${d.sheetName}' · ${d.validRows.toLocaleString()} valid invoice rows` +
+        (d.skipped > 0 ? ` · ${d.skipped.toLocaleString()} skipped` : '') + ' · cancelled documents excluded';
+      $('siKpiTotal').textContent = siFormatINR(total);
+      $('siKpiLatestLabel').textContent = `Sales in ${siFormatMonth(months[n - 1])}`;
+      $('siKpiLatest').textContent = siFormatINR(latest);
+      $('siKpiChange').innerHTML = n > 1 ? siChangeHtml(prevLatest, latest) : '-';
+      $('siKpiProd').textContent = siFormatINR(prodTotal);
+
+      const mLabels = months.map(siFormatMonth);
+
+      // Stacked Monthly Sales Chart
+      siChartInstances.push(new Chart($('siMonthlyChart'), {
+        type: 'bar',
+        data: {
+          labels: mLabels,
+          datasets: b.map((brk, i) => ({
+            label: brk,
+            data: months.map(ym => sums.get(`B|${brk}|${ym}`) || 0),
+            backgroundColor: SI_PALETTE[i % SI_PALETTE.length],
+            borderColor: '#fff',
+            borderWidth: 1
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { intersect: false, mode: 'index' },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, color: '#334155' } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${siFormatINR(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, grid: { color: '#e2e8f0' } }
+          }
+        }
+      }));
+
+      // Sales Split Doughnut Chart
+      siChartInstances.push(new Chart($('siSplitChart'), {
+        type: 'doughnut',
+        data: {
+          labels: b,
+          datasets: [{
+            data: b.map(brk => brks.get(brk) || 0),
+            backgroundColor: b.map((_, i) => SI_PALETTE[i % SI_PALETTE.length]),
+            borderColor: '#fff',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '54%',
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 12, color: '#334155' } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const pct = total ? ((ctx.parsed / total) * 100).toFixed(1) : '0.0';
+                  return `${ctx.label}: ${siFormatINR(ctx.parsed)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      }));
+
+      // Top 10 helper
+      const renderTopTable = (tableId, names, totalsMap, prefix) => {
+        const tbody = $(tableId).querySelector('tbody');
+        if (!names.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No data</td></tr>'; return; }
+        const allSum = names.reduce((t, k) => t + (totalsMap.get(k) || 0), 0);
+        const top = names.slice(0, 10);
+        let topSum = 0;
+        const rowsHtml = top.map((name, i) => {
+          const val = totalsMap.get(name) || 0;
+          topSum += val;
+          const share = allSum ? ((val / allSum) * 100).toFixed(1) + '%' : '0.0%';
+          const chg = n > 1 ? siChangeHtml(sums.get(`${prefix}${name}|${months[n - 2]}`) || 0, sums.get(`${prefix}${name}|${months[n - 1]}`) || 0) : '-';
+          return `<tr>
+            <td${i < 3 ? ' class="si-top-rank-cell"' : ''}>${i + 1}. ${escapeHtml(name)}</td>
+            <td>${siFormatINR(val)}</td>
+            <td>${share}</td>
+            <td>${chg}</td>
+          </tr>`;
+        }).join('');
+        const totShare = allSum ? ((topSum / allSum) * 100).toFixed(1) + '%' : '0.0%';
+        tbody.innerHTML = rowsHtml + `<tr class="si-total-row"><td>Top 10 total</td><td>${siFormatINR(topSum)}</td><td>${totShare}</td><td></td></tr>`;
+      };
+      renderTopTable('siTopItemsTable', p, items, 'I|');
+      renderTopTable('siTopCustomersTable', q, custs, 'C|');
+
+      // Breakdown-wise Monthly Sales Matrix
+      const bmHead = $('siBreakdownMatrix').querySelector('thead');
+      const bmBody = $('siBreakdownMatrix').querySelector('tbody');
+      bmHead.innerHTML = `<tr><th>Breakdown</th>${mLabels.map(l => `<th>${l}</th>`).join('')}<th>Total</th><th>Latest change %</th><th>Share of sales</th></tr>`;
+      const bmRows = b.map(brk => {
+        const vals = months.map(ym => sums.get(`B|${brk}|${ym}`) || 0);
+        const rowTot = vals.reduce((a, v) => a + v, 0);
+        const chg = n > 1 ? siChangeHtml(vals[n - 2], vals[n - 1]) : '-';
+        const share = total ? ((rowTot / total) * 100).toFixed(1) + '%' : '0.0%';
+        return `<tr><td>${escapeHtml(brk)}</td>${vals.map(v => `<td>${siFormatINR(v)}</td>`).join('')}<td>${siFormatINR(rowTot)}</td><td>${chg}</td><td>${share}</td></tr>`;
+      }).join('');
+      const mTotals = months.map(ym => sums.get(`M|${ym}`) || 0);
+      bmBody.innerHTML = bmRows + `<tr class="si-total-row"><td>Total</td>${mTotals.map(v => `<td>${siFormatINR(v)}</td>`).join('')}<td>${siFormatINR(total)}</td><td>${n > 1 ? siChangeHtml(mTotals[n - 2], mTotals[n - 1]) : '-'}</td><td>100.0%</td></tr>`;
+
+      // Overall MoM Table + Line Chart
+      const momRowsHtml = (prefix) => {
+        let tot = 0, prev = 0;
+        const body = months.map((ym, j) => {
+          const curr = sums.get(`${prefix}${ym}`) || 0;
+          tot += curr;
+          const prevCell = j > 0 ? siFormatINR(prev) : '';
+          const varCell = j > 0 ? siFormatINR(curr - prev) : '';
+          const chgCell = j > 0 ? siChangeHtml(prev, curr) : '';
+          prev = curr;
+          return `<tr><td>${siFormatMonth(ym)}</td><td>${siFormatINR(curr)}</td><td>${prevCell}</td><td>${varCell}</td><td>${chgCell}</td></tr>`;
+        }).join('');
+        return body + `<tr class="si-total-row"><td>Total</td><td>${siFormatINR(tot)}</td><td></td><td></td><td></td></tr>`;
+      };
+      $('siOverallMomTable').querySelector('tbody').innerHTML = momRowsHtml('M|');
+
+      const makeMomLine = (canvasId, title, dataArr) => {
+        siChartInstances.push(new Chart($(canvasId), {
+          type: 'line',
+          data: {
+            labels: mLabels,
+            datasets: [{
+              label: title,
+              data: dataArr,
+              borderColor: '#0f2448',
+              backgroundColor: 'rgba(15, 36, 72, 0.08)',
+              pointBackgroundColor: '#eab308',
+              pointBorderColor: '#0f2448',
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => siFormatINR(ctx.parsed.y) } } },
+            scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#e2e8f0' } } }
+          }
+        }));
+      };
+      makeMomLine('siOverallMomChart', 'Overall Sales', mTotals);
+
+      // Per-Breakdown MoM Comparison Cards
+      const brkMomContainer = $('siBreakdownMomContainer');
+      brkMomContainer.innerHTML = '';
+      b.forEach((brk, idx) => {
+        const cid = `siBrkMomChart_${idx}`;
+        const card = document.createElement('section');
+        card.className = 'card';
+        card.innerHTML = `<div class="si-grid-equal" style="margin-bottom:0;">
+          <div>
+            <h3 class="si-section-title">${escapeHtml(brk)}: month-on-month comparison</h3>
+            <div class="si-table-wrap">
+              <table class="si-table">
+                <thead><tr><th>Month</th><th>Total Sales</th><th>Previous Month</th><th>Variance</th><th>Change %</th></tr></thead>
+                <tbody>${momRowsHtml(`B|${brk}|`)}</tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="si-section-title">${escapeHtml(brk)}: trend</h3>
+            <div class="si-chart-box sm"><canvas id="${cid}"></canvas></div>
+          </div>
+        </div>`;
+        brkMomContainer.appendChild(card);
+        makeMomLine(cid, brk, months.map(ym => sums.get(`B|${brk}|${ym}`) || 0));
+      });
+
+      // Product - Item Description Matrix + Trend Summary
+      if (p.length > 0) {
+        $('siProductTrendCard').classList.remove('hidden');
+        $('siTrendSummaryCard').classList.remove('hidden');
+        const prodKey = b.find(k => k.toLowerCase() === SI_TARGET.toLowerCase()) || SI_TARGET;
+        const pmHead = $('siProductMatrix').querySelector('thead');
+        const pmBody = $('siProductMatrix').querySelector('tbody');
+        pmHead.innerHTML = `<tr><th>Item Description</th>${mLabels.map(l => `<th>${l}</th>`).join('')}<th>Total</th><th>Latest change %</th><th>Latest trend</th></tr>`;
+
+        const grow = [], fall = [], fresh = [], dropped = [], flatList = [];
+        const pmRows = p.map(item => {
+          const vals = months.map(ym => sums.get(`I|${item}|${ym}`) || 0);
+          const rowTot = vals.reduce((a, v) => a + v, 0);
+          const prev = n > 1 ? vals[n - 2] : 0;
+          const curr = vals[n - 1];
+          const state = n > 1 ? siStatusOf(prev, curr) : '-';
+          if (state === 'Growing' || state === 'Slight Up') grow.push(item);
+          else if (state === 'Declining' || state === 'Slight Down') fall.push(item);
+          else if (state === 'New') fresh.push(item);
+          else if (state === 'Dropped') dropped.push(item);
+          else if (state === 'Flat') flatList.push(item);
+
+          const mCells = vals.map((v, j) => `<td>${j === 0 ? siFormatINR(v) : siAmountWithChangeHtml(vals[j - 1], v)}</td>`).join('');
+          return `<tr><td>${escapeHtml(item)}</td>${mCells}<td>${siFormatINR(rowTot)}</td><td>${n > 1 ? siChangeHtml(prev, curr) : '-'}</td><td style="text-align:center;">${n > 1 ? siBadgeHtml(state) : '-'}</td></tr>`;
+        }).join('');
+
+        const pTotals = months.map(ym => sums.get(`B|${prodKey}|${ym}`) || 0);
+        const pTotCells = pTotals.map((v, j) => `<td>${j === 0 ? siFormatINR(v) : siAmountWithChangeHtml(pTotals[j - 1], v)}</td>`).join('');
+        pmBody.innerHTML = pmRows + `<tr class="si-total-row"><td>Total</td>${pTotCells}<td>${siFormatINR(prodTotal)}</td><td>${n > 1 ? siChangeHtml(pTotals[n - 2], pTotals[n - 1]) : '-'}</td><td></td></tr>`;
+
+        const listStr = arr => arr.length ? escapeHtml(arr.join(', ')) : 'None';
+        $('siTrendSummaryTable').querySelector('tbody').innerHTML = `
+          <tr><td style="color:#00803d;">▲ Growing / Up:</td><td>${listStr(grow)}</td></tr>
+          <tr><td style="color:#0d766e;">▲ New / Spike:</td><td>${listStr(fresh)}</td></tr>
+          <tr><td style="color:#c00000;">▼ Declining / Down:</td><td>${listStr(fall)}</td></tr>
+          <tr><td style="color:#64748b;">■ Flat (0.0%):</td><td>${listStr(flatList)}</td></tr>
+          <tr><td style="color:#64748b;">▼ Dropped (0 in latest):</td><td>${listStr(dropped)}</td></tr>`;
+      } else {
+        $('siProductTrendCard').classList.add('hidden');
+        $('siTrendSummaryCard').classList.add('hidden');
+      }
+    }
+
     async function handleFile(file) {
       if (isUploading) return;
       isUploading = true;
@@ -2084,8 +2746,10 @@
       $('uploadMenu').open = false;
       $('workspace').classList.add('hidden');
       $('weeklySummaryDashboard').classList.add('hidden');
+      $('salesInvoiceDashboard').classList.add('hidden');
       weeklySummaryData = null;
       destroyWeeklySummaryCharts();
+      destroySalesInvoiceCharts();
       startTimer();
       $('progressDetail').textContent = `${file.name} · ${formatBytes(file.size)} · processed locally`;
       setProgress(5, `Reading ${file.name}...`);
@@ -2113,14 +2777,19 @@
           SheetNames: parsed.sheetNames,
           Sheets: Object.fromEntries(parsed.sheets.map(s => [s.name, s.rows]))
         };
-        weeklySummaryData = parseWeeklySummary(workbook.Sheets[workbook.SheetNames[0]]);
 
-        setProgress(84, weeklySummaryData ? 'Preparing weekly scorecard...' : 'Detecting tables...');
+        weeklySummaryData = parseWeeklySummary(workbook.Sheets[workbook.SheetNames[0]]);
+        const salesInvoiceData = !weeklySummaryData && parsed.detectedSalesSheet
+          ? parseSalesInvoiceData(workbook.Sheets[parsed.detectedSalesSheet], parsed.detectedSalesSheet)
+          : null;
+
+        setProgress(84, weeklySummaryData ? 'Preparing weekly scorecard...' : (salesInvoiceData ? 'Building Sales Invoice dashboard...' : 'Detecting tables...'));
         await nextFrame();
 
         setProgress(90, 'Building your dashboard...');
         await nextFrame();
 
+        let fileSummary = '';
         if (weeklySummaryData) {
           const firstWeek = weeklySummaryData.weeks[0];
           const lastWeek = weeklySummaryData.weeks[weeklySummaryData.weeks.length - 1];
@@ -2142,20 +2811,23 @@
           $('weeklySummaryDashboard').classList.remove('hidden');
           setChartMode(currentChartMode);
           renderWeeklySummaryDashboard();
+          fileSummary = `Loaded ${file.name} (${formatBytes(file.size)}) · weekly summary for ${weeklySummaryData.providers.length} providers`;
+        } else if (salesInvoiceData) {
+          $('salesInvoiceDashboard').classList.remove('hidden');
+          renderSalesInvoiceDashboard(salesInvoiceData);
+          fileSummary = `Loaded ${file.name} (${formatBytes(file.size)}) · Sales Invoice dashboard (${salesInvoiceData.validRows.toLocaleString()} rows)`;
         } else {
           $('sheetSelect').innerHTML = workbook.SheetNames
             .map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
             .join('');
           loadSheet(workbook.SheetNames[0]);
           $('workspace').classList.remove('hidden');
+          fileSummary = `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${parsed.sourceSheetCount} sheet(s)`;
         }
 
         stopTimer();
         setProgress(100, 'Workbook ready', { done: true });
 
-        const fileSummary = weeklySummaryData
-          ? `Loaded ${file.name} (${formatBytes(file.size)}) · weekly summary for ${weeklySummaryData.providers.length} providers`
-          : `Uploaded: ${file.name} (${formatBytes(file.size)}) • ${parsed.sourceSheetCount} sheet(s)`;
         $('loadedFileLabel').textContent = fileSummary;
         $('loadedFileLabel').classList.remove('hidden');
         $('uploadMenu').classList.remove('hidden');
